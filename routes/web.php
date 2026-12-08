@@ -1,11 +1,13 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UsuarioController;
+use Illuminate\Support\Facades\Route;
 
-Route::get('/', [UsuarioController::class, 'index'])->name('usuarios.index');
-Route::get('/usuarios', [UsuarioController::class, 'list'])->name('usuarios.list');
-Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
-Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
-Route::delete('/usuarios/{usuario}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
-Route::post('/usuarios/import', [UsuarioController::class, 'import'])->name('usuarios.import');
+Route::get('/', [UsuarioController::class, 'vista']);
+
+Route::get('/api/usuarios', [UsuarioController::class, 'index']);
+Route::post('/api/usuarios', [UsuarioController::class, 'store']);
+Route::put('/api/usuarios/{id}', [UsuarioController::class, 'update']);
+Route::patch('/api/usuarios/{id}/confirmar', [UsuarioController::class, 'toggleConfirmado']);
+Route::delete('/api/usuarios/{id}', [UsuarioController::class, 'destroy']);
+Route::post('/api/usuarios/importar', [UsuarioController::class, 'importar']);

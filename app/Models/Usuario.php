@@ -9,21 +9,20 @@ class Usuario extends Model
 {
     use HasFactory;
 
-    /**
-     * Tabla asociada al modelo.
-     *
-     * @var string
-     */
     protected $table = 'usuarios';
 
-    /**
-     * Atributos asignables en bloque.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
         'nombre',
+        'apellido_paterno',
+        'apellido_materno',
+        'direccion',
         'telefono',
         'seccion',
+        'localidad',
+        'confirmado',
+    ];
+
+    protected $casts = [
+        'confirmado' => 'boolean',
     ];
 }

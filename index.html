@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestor de Usuarios - XAMPP & Excel</title>
+    <title>RETlanalapaConToDO - Control Territorial MORENA</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,22 +14,29 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- SweetAlert2 CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- SheetJS para leer y exportar a Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- jsPDF y AutoTable para exportar a PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 
     <style>
         :root {
-            --primary: #6366f1;
-            --primary-hover: #4f46e5;
-            --accent: #f43f5e;
-            --bg-gradient: linear-gradient(135deg, #090d16 0%, #111129 100%);
-            --glass-bg: rgba(15, 23, 42, 0.55);
-            --glass-border: rgba(255, 255, 255, 0.08);
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --row-hover: rgba(99, 102, 241, 0.08);
-            --row-selected: rgba(99, 102, 241, 0.18);
+            --morena-guinda: #691c32;
+            --morena-guinda-dark: #4a1323;
+            --morena-guinda-light: #fbebee;
+            --morena-gold: #b38e5d;
+            --bg-light: #f8f9fa;
+            --card-light: #ffffff;
+            --border-color: #e5e7eb;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --row-hover: #fcf4f6;
+            --warning-yellow: #fef08a;
+            --warning-border: #facc15;
+            --warning-text: #854d0e;
         }
 
         * {
@@ -40,64 +47,109 @@
         }
 
         body {
-            background: var(--bg-gradient);
+            background-color: var(--bg-light);
             color: var(--text-main);
             min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* Encabezado */
+        header {
+            background: #ffffff;
+            border-bottom: 3px solid var(--morena-guinda);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-content {
+            padding: 15px 30px;
             display: flex;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
-            overflow-x: hidden;
-            position: relative;
-            padding: 40px 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+            max-width: 1300px;
+            margin: 0 auto;
         }
 
-        /* Abstract glowing blobs for premium design background */
-        body::before,
-        body::after {
-            content: '';
-            position: absolute;
-            width: 500px;
-            height: 500px;
-            border-radius: 50%;
-            z-index: -1;
-            filter: blur(130px);
-            opacity: 0.12;
-            pointer-events: none;
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
         }
 
-        body::before {
-            background: var(--primary);
-            top: -5%;
-            left: 5%;
+        .brand-logo img {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            border: 2px solid var(--morena-gold);
+            object-fit: cover;
         }
 
-        body::after {
-            background: var(--accent);
-            bottom: -5%;
-            right: 5%;
+        .brand-title h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--morena-guinda);
+            letter-spacing: -0.5px;
         }
 
+        .brand-title p {
+            font-size: 0.8rem;
+            color: var(--morena-gold);
+            font-weight: 600;
+        }
+
+        /* Navegación por pestañas */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn.active {
+            background: var(--morena-guinda);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(105, 28, 50, 0.25);
+        }
+
+        /* Contenedor Principal */
         .container {
-            width: 100%;
-            max-width: 950px;
-            z-index: 10;
+            max-width: 1250px;
+            margin: 25px auto;
+            padding: 0 20px;
         }
 
-        .glass-panel {
-            background: var(--glass-bg);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            border: 1px solid var(--glass-border);
-            border-radius: 28px;
-            padding: 35px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .view-section.active {
+            display: block;
         }
 
         @keyframes fadeIn {
             from {
                 opacity: 0;
-                transform: translateY(20px);
+                transform: translateY(10px);
             }
 
             to {
@@ -106,619 +158,284 @@
             }
         }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            border-bottom: 1px solid var(--glass-border);
-            padding-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 15px;
+        /* Cards y Tablas */
+        .card-panel {
+            background: var(--card-light);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            margin-bottom: 20px;
         }
 
-        .header-title {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        header i.logo-icon {
-            font-size: 2.8rem;
-            background: linear-gradient(135deg, #a5b4fc, var(--primary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 15px rgba(99, 102, 241, 0.4));
-        }
-
-        header h1 {
-            font-size: 1.8rem;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            background: linear-gradient(to right, #ffffff, #cbd5e1);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        header p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            font-weight: 300;
-            margin-top: 2px;
-        }
-
-        /* Connection Badge */
-        .status-badge {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid var(--glass-border);
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
-        }
-
-        .status-badge.connected {
-            border-color: rgba(16, 185, 129, 0.3);
-            color: var(--success);
-        }
-
-        .status-badge.disconnected {
-            border-color: rgba(239, 68, 68, 0.3);
-            color: var(--danger);
-        }
-
-        .status-indicator {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background-color: currentColor;
-            display: inline-block;
-            box-shadow: 0 0 8px currentColor;
-        }
-
-        .status-badge.connected .status-indicator {
-            animation: pulse-emerald 2s infinite;
-        }
-
-        .status-badge.disconnected .status-indicator {
-            animation: pulse-red 2s infinite;
-        }
-
-        @keyframes pulse-emerald {
-            0% {
-                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-            }
-
-            70% {
-                box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
-            }
-
-            100% {
-                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-            }
-        }
-
-        @keyframes pulse-red {
-            0% {
-                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
-            }
-
-            70% {
-                box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
-            }
-
-            100% {
-                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-            }
-        }
-
-        /* Setup / Import Section */
-        .import-panel {
-            background: rgba(99, 102, 241, 0.03);
-            border: 1px dashed rgba(99, 102, 241, 0.25);
-            border-radius: 20px;
-            padding: 25px;
-            text-align: center;
-            margin-bottom: 30px;
-            transition: all 0.3s ease;
-        }
-
-        .import-panel:hover {
-            border-color: var(--primary);
-            background: rgba(99, 102, 241, 0.06);
-        }
-
-        .import-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .import-desc {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 18px;
-        }
-
-        .import-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 22px;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
-            border: none;
-            border-radius: 12px;
-            color: white;
-            font-weight: 600;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
-        }
-
-        .import-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
-        }
-
-        /* Search & Actions Bar */
         .toolbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
             gap: 15px;
+            margin-bottom: 20px;
             flex-wrap: wrap;
         }
 
         .search-box {
             position: relative;
             flex-grow: 1;
-            max-width: 380px;
-            min-width: 250px;
+            max-width: 350px;
         }
 
         .search-box input {
             width: 100%;
-            padding: 12px 16px 12px 42px;
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid var(--glass-border);
-            border-radius: 14px;
+            padding: 10px 15px 10px 40px;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
             color: var(--text-main);
-            font-size: 0.95rem;
             outline: none;
-            transition: all 0.3s ease;
+            font-weight: 500;
         }
 
         .search-box input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
-            background: rgba(15, 23, 42, 0.85);
+            border-color: var(--morena-guinda);
+            box-shadow: 0 0 0 3px rgba(105, 28, 50, 0.1);
         }
 
         .search-box i {
             position: absolute;
-            left: 15px;
+            left: 12px;
             top: 50%;
             transform: translateY(-50%);
             color: var(--text-muted);
-            font-size: 1rem;
-            pointer-events: none;
-            transition: color 0.3s ease;
         }
 
-        .search-box input:focus+i {
-            color: var(--primary);
-        }
-
-        .table-info-pills {
+        /* Grupo de filtros */
+        .filter-group {
             display: flex;
-            gap: 10px;
-        }
-
-        .pill {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--glass-border);
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        .pill.accent {
-            background: rgba(99, 102, 241, 0.15);
-            color: #a5b4fc;
-            border-color: rgba(99, 102, 241, 0.25);
-        }
-
-        /* Modern Table */
-        .table-wrapper {
-            background: rgba(15, 23, 42, 0.45);
-            border: 1px solid var(--glass-border);
-            border-radius: 18px;
-            overflow: hidden;
-            margin-bottom: 25px;
-            max-height: 400px;
-            overflow-y: auto;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(99, 102, 241, 0.3) rgba(15, 23, 42, 0.2);
-        }
-
-        .table-wrapper::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .table-wrapper::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.2);
-        }
-
-        .table-wrapper::-webkit-scrollbar-thumb {
-            background: rgba(99, 102, 241, 0.3);
+            background: #f1f5f9;
+            padding: 4px;
             border-radius: 10px;
+            border: 1px solid var(--border-color);
+            gap: 4px;
+        }
+
+        .btn-filter {
+            background: transparent;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-filter.active {
+            background: #ffffff;
+            color: var(--text-main);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
             text-align: left;
-            font-size: 0.95rem;
-        }
-
-        thead {
-            position: sticky;
-            top: 0;
-            z-index: 5;
-            background: rgba(15, 23, 42, 0.95);
-            border-bottom: 1px solid var(--glass-border);
+            font-size: 0.88rem;
         }
 
         th {
-            padding: 16px 20px;
-            font-weight: 600;
-            color: var(--text-muted);
+            background: var(--morena-guinda-light);
+            padding: 12px 10px;
+            color: var(--morena-guinda);
             text-transform: uppercase;
-            font-size: 0.75rem;
-            letter-spacing: 0.8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border-bottom: 2px solid rgba(105, 28, 50, 0.1);
+            white-space: nowrap;
         }
 
-        tbody tr {
-            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-            transition: all 0.2s ease;
-            cursor: pointer;
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-color);
         }
 
         tbody tr:hover {
             background: var(--row-hover);
         }
 
-        tbody tr.selected {
-            background: var(--row-selected);
-            box-shadow: inset 4px 0 0 var(--primary);
+        /* Badges */
+        .badge-seccion {
+            background: var(--morena-guinda-light);
+            color: var(--morena-guinda);
+            border: 1px solid rgba(105, 28, 50, 0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
         }
 
-        td {
-            padding: 16px 20px;
-            vertical-align: middle;
-            color: var(--text-main);
-        }
-
-        td.bold {
+        .badge-no-seccion {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
             font-weight: 600;
         }
 
-        td.muted {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-        }
-
-        /* Inline Actions */
-        .actions-cell {
-            display: flex;
-            gap: 8px;
-            justify-content: flex-end;
-        }
-
-        .btn-icon {
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 8px;
-            border: 1px solid var(--glass-border);
-            background: rgba(255, 255, 255, 0.03);
-            color: var(--text-muted);
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .btn-icon:hover {
-            color: white;
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .btn-icon.edit:hover {
-            background: rgba(245, 158, 11, 0.15);
-            color: var(--warning);
-            border-color: rgba(245, 158, 11, 0.3);
-        }
-
-        .btn-icon.delete:hover {
-            background: rgba(239, 68, 68, 0.15);
-            color: var(--danger);
-            border-color: rgba(239, 68, 68, 0.3);
-        }
-
-        /* Empty state */
-        .empty-state {
-            text-align: center;
-            padding: 50px 20px;
-            color: var(--text-muted);
-        }
-
-        .empty-state i {
-            font-size: 3rem;
-            color: rgba(99, 102, 241, 0.3);
-            margin-bottom: 15px;
-        }
-
-        .empty-state p {
-            font-size: 1rem;
-            font-weight: 500;
-        }
-
-        /* Control Panel (Main Bottom Buttons) */
-        .control-panel {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 1px solid var(--glass-border);
-            padding-top: 25px;
-            flex-wrap: wrap;
+        /* Formulario */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 15px;
         }
 
-        .main-crud-btns {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 24px;
-            border: none;
-            border-radius: 12px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .btn:disabled {
-            opacity: 0.3;
-            pointer-events: none;
-            transform: none !important;
-            box-shadow: none !important;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
-            color: white;
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.25);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
-        }
-
-        .btn-warning {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            color: white;
-            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25);
-        }
-
-        .btn-warning:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
-        }
-
-        .btn-danger {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            color: white;
-            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.25);
-        }
-
-        .btn-danger:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
-        }
-
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--glass-border);
-            color: var(--text-main);
-        }
-
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.1);
-            transform: translateY(-2px);
-        }
-
-        /* Modal Dialog */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(6, 8, 16, 0.6);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            z-index: 100;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .modal-overlay.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .modal-card {
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            border: 1px solid var(--glass-border);
-            width: 100%;
-            max-width: 480px;
-            border-radius: 24px;
-            padding: 35px;
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
-            transform: scale(0.9);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .modal-overlay.active .modal-card {
-            transform: scale(1);
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-        }
-
-        .modal-header h2 {
-            font-size: 1.4rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .modal-header h2 i {
-            color: var(--primary);
-        }
-
-        .modal-close {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 1.2rem;
-            cursor: pointer;
-            transition: color 0.2s ease;
-        }
-
-        .modal-close:hover {
-            color: white;
-        }
-
-        /* Form Fields inside Modal */
         .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .input-wrapper {
-            position: relative;
             display: flex;
-            align-items: center;
+            flex-direction: column;
+            gap: 6px;
         }
 
-        .input-wrapper i {
-            position: absolute;
-            left: 16px;
+        .form-group label {
+            font-size: 0.8rem;
             color: var(--text-muted);
-            font-size: 1.05rem;
-            transition: color 0.3s ease;
+            font-weight: 600;
         }
 
-        .modal-card input {
-            width: 100%;
-            padding: 13px 16px 13px 46px;
-            background: rgba(9, 13, 22, 0.8);
-            border: 1px solid var(--glass-border);
-            border-radius: 12px;
+        .form-group input {
+            padding: 10px;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
             color: var(--text-main);
-            font-size: 0.95rem;
             outline: none;
             transition: all 0.3s ease;
         }
 
-        .modal-card input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 12px rgba(99, 102, 241, 0.2);
-            background: rgba(9, 13, 22, 0.95);
+        .form-group input:focus {
+            border-color: var(--morena-guinda);
+            box-shadow: 0 0 0 3px rgba(105, 28, 50, 0.1);
         }
 
-        .modal-card input:focus+i {
-            color: var(--primary);
+        .field-duplicate {
+            background-color: var(--warning-yellow) !important;
+            border-color: var(--warning-border) !important;
+            color: var(--warning-text) !important;
+            font-weight: bold;
         }
 
-        .modal-footer {
+        .banner-alerta {
+            display: none;
+            background-color: #fef9c3;
+            border: 1px solid #fde047;
+            color: #854d0e;
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .banner-alerta.visible {
             display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-            margin-top: 30px;
-            border-top: 1px solid var(--glass-border);
-            padding-top: 20px;
         }
 
-        /* Responsive styling */
-        @media (max-width: 768px) {
-            .glass-panel {
-                padding: 25px 20px;
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-morena {
+            background: var(--morena-guinda);
+            color: white;
+        }
+
+        .btn-morena:hover {
+            background: var(--morena-guinda-dark);
+        }
+
+        .btn-update {
+            background: #d97706;
+            color: white;
+        }
+
+        .btn-update:hover {
+            background: #b45309;
+        }
+
+        .btn-sec {
+            background: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-sec:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-sec.seccion-activa {
+            background: var(--morena-guinda-light);
+            border-color: var(--morena-guinda);
+            color: var(--morena-guinda);
+            font-weight: 700;
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+        }
+
+        .btn-confirm-check {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin-left: 8px;
+            vertical-align: middle;
+            transition: transform 0.2s ease;
+            outline: none;
+        }
+
+        .btn-confirm-check:hover {
+            transform: scale(1.25);
+        }
+
+        .icon-confirmado {
+            color: #16a34a;
+        }
+
+        .icon-no-confirmado {
+            color: #cbd5e1;
+        }
+
+        @media (max-width: 900px) {
+            .grid-2col {
+                grid-template-columns: 1fr;
             }
 
-            header {
+            .header-content {
                 flex-direction: column;
                 align-items: flex-start;
             }
 
-            .status-badge {
-                align-self: flex-end;
-            }
-
-            .control-panel {
+            .toolbar {
                 flex-direction: column;
                 align-items: stretch;
             }
 
-            .main-crud-btns {
-                flex-direction: column;
-            }
-
-            .btn {
-                width: 100%;
-                justify-content: center;
+            .search-box {
+                max-width: 100%;
             }
         }
     </style>
@@ -726,811 +443,778 @@
 
 <body>
 
+    <header>
+        <div class="header-content">
+            <!-- LOGO EN LA ESQUINA SUPERIOR IZQUIERDA APUNTANDO A LogoTlanalapa.jpeg -->
+            <div class="brand-logo">
+                <img src="/LogoTlanalapa.jpeg"
+                    onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=RETlanalapaConToDO&background=691c32&color=fff&size=64'"
+                    alt="Logo RETlanalapaConToDO">
+                <div class="brand-title">
+                    <h1>RETlanalapaConToDO</h1>
+                    <p>Estructura Territorial y Militancia</p>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <button class="tab-btn active" onclick="cambiarPantalla('pantalla-base', this)">
+                    <i class="fa-solid fa-database"></i> Base Unificada ( <span id="totalBaseCount">0</span> )
+                </button>
+                <button class="tab-btn" onclick="cambiarPantalla('pantalla-secciones', this)">
+                    <i class="fa-solid fa-layer-group"></i> Por Sección
+                </button>
+                <button class="tab-btn" onclick="cambiarPantalla('pantalla-registro', this)">
+                    <i class="fa-solid fa-user-plus"></i> Registrar / Editar
+                </button>
+            </nav>
+        </div>
+    </header>
+
     <div class="container">
-        <div class="glass-panel">
-            <header>
-                <div class="header-title">
-                    <i class="fa-solid fa-database logo-icon"></i>
+
+        <!-- PANTALLA 1: BASE DE DATOS UNIFICADA -->
+        <section id="pantalla-base" class="view-section active">
+            <div class="card-panel">
+                <div class="toolbar">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="buscarBase" onkeyup="renderizarBase()"
+                            placeholder="Buscar por nombre, dirección, teléfono...">
+                    </div>
+
+                    <div class="filter-group">
+                        <button class="btn-filter active" id="filter-todos" onclick="setFiltroEstado('todos')">Todos
+                            (<span id="count-todos">0</span>)</button>
+                        <button class="btn-filter" id="filter-confirmados" onclick="setFiltroEstado('confirmados')"><i
+                                class="fa-solid fa-circle-check" style="color:#16a34a;"></i> Confirmados (<span
+                                id="count-confirmados">0</span>)</button>
+                        <button class="btn-filter" id="filter-pendientes"
+                            onclick="setFiltroEstado('pendientes')">Pendientes (<span
+                                id="count-pendientes">0</span>)</button>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <input type="file" id="inputSubirExcel" accept=".xlsx, .xls" style="display: none;"
+                            onchange="procesarArchivoExcel(event)">
+                        <button class="btn btn-sec" onclick="document.getElementById('inputSubirExcel').click()">
+                            <i class="fa-solid fa-file-import" style="color: #2563eb;"></i> Subir Excel
+                        </button>
+                        <button class="btn btn-sec" onclick="exportarExcel()">
+                            <i class="fa-solid fa-file-excel" style="color: #16a34a;"></i> Exportar Excel
+                        </button>
+                        <button class="btn btn-sec" onclick="exportarPDF()">
+                            <i class="fa-solid fa-file-pdf" style="color: #dc2626;"></i> Exportar PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Apellido Paterno</th>
+                                <th>Apellido Materno</th>
+                                <th>Dirección</th>
+                                <th>Teléfono</th>
+                                <th>Sección</th>
+                                <th>Localidad</th>
+                                <th style="text-align: right;">Acciones / Confirmado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaBase">
+                            <!-- Datos unificados dinámicos -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANTALLA 2: VISTA UNIFICADA POR SECCIÓN -->
+        <section id="pantalla-secciones" class="view-section">
+            <div class="grid-2col">
+                <div class="card-panel">
+                    <h3 style="margin-bottom: 15px; color: var(--morena-guinda);"><i class="fa-solid fa-list-ol"></i>
+                        Secciones Activas</h3>
+                    <div id="listaSecciones" style="display: flex; flex-direction: column; gap: 8px;">
+                        <!-- Lista dinámica -->
+                    </div>
+                </div>
+
+                <div class="card-panel">
+                    <h3 id="tituloSeccionSeleccionada" style="margin-bottom: 15px; color: var(--morena-guinda);">
+                        Selecciona una sección</h3>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Apellido Paterno</th>
+                                    <th>Apellido Materno</th>
+                                    <th>Dirección</th>
+                                    <th>Teléfono</th>
+                                    <th>Localidad</th>
+                                    <th style="text-align: right;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaPorSeccion">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; color: var(--text-muted);">Selecciona una
+                                        sección a la izquierda</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANTALLA 3: FORMULARIO REGISTRO/EDICIÓN -->
+        <section id="pantalla-registro" class="view-section">
+            <div class="card-panel" style="max-width: 680px; margin: 0 auto;">
+                <h2 id="tituloFormulario" style="margin-bottom: 15px; color: var(--morena-guinda);"><i
+                        class="fa-solid fa-user-plus"></i> Registrar Persona</h2>
+
+                <div id="bannerAlerta" class="banner-alerta">
                     <div>
-                        <h1>Gestor de Usuarios XAMPP</h1>
-                        <p>Persistencia directa en Base de Datos & Importación Excel</p>
+                        <i class="fa-solid fa-triangle-exclamation"
+                            style="font-size: 1.2rem; color: #d97706; margin-right: 8px;"></i>
+                        <span id="bannerTexto"><strong>Atención:</strong> Esta persona ya se encuentra registrada en la
+                            base.</span>
                     </div>
-                </div>
-                <div class="status-badge disconnected" id="connectionBadge">
-                    <span class="status-indicator"></span>
-                    <span id="connectionText">MySQL Desconectado</span>
-                </div>
-            </header>
-
-            <!-- Excel Import Panel (One-time or manual sync) -->
-            <div class="import-panel" id="importPanel" style="display: none;">
-                <div class="import-title">
-                    <i class="fa-solid fa-file-excel" style="color: var(--success); font-size: 1.2rem;"></i>
-                    Importación Inicial desde Excel
-                </div>
-                <div class="import-desc">
-                    No se detectaron usuarios en la base de datos de XAMPP. Importa tu archivo Excel <strong>(una sola
-                        vez)</strong> para inicializar el sistema de forma permanente.
-                </div>
-                <button type="button" class="import-btn" id="btnImportTrigger">
-                    <i class="fa-solid fa-cloud-arrow-up"></i> Seleccionar Archivo .xlsx
-                </button>
-                <button type="button" class="btn btn-secondary" id="btnSkipImport"
-                    style="padding: 8px 16px; font-size: 0.8rem; margin-left: 10px;">
-                    Omitir e Inicializar Vacío
-                </button>
-            </div>
-
-            <!-- Standard Fallback Input (Hidden, for standard Excel loading) -->
-            <input type="file" id="excelFileInput" accept=".xlsx" style="display: none;">
-
-            <!-- Search & Info Bar -->
-            <div class="toolbar">
-                <div class="search-box">
-                    <input type="text" id="searchInput" placeholder="Buscar por nombre, teléfono o sección..."
-                        autocomplete="off">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </div>
-                <div class="table-info-pills">
-                    <div class="pill accent" id="pillTotalCount">0 Registros</div>
-                    <button class="pill" id="btnShowImportManual"
-                        style="cursor: pointer; background: rgba(255, 255, 255, 0.02); border-style: solid;"><i
-                            class="fa-solid fa-file-import"></i> Importar Excel</button>
-                </div>
-            </div>
-
-            <!-- Main Data Table -->
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="width: 80px;">ID</th>
-                            <th>Nombre Completo</th>
-                            <th>Teléfono</th>
-                            <th>Sección</th>
-                            <th style="width: 120px; text-align: right;">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody">
-                        <!-- Dynamically filled -->
-                    </tbody>
-                </table>
-                <div class="empty-state" id="tableEmptyState" style="display: none;">
-                    <i class="fa-solid fa-users-slash"></i>
-                    <p>No se encontraron registros de usuarios.</p>
-                </div>
-            </div>
-
-            <!-- Control Panel (Bottom toolbar with the 3 main buttons + Export option) -->
-            <div class="control-panel">
-                <div class="main-crud-btns">
-                    <!-- Button 1: Agregar -->
-                    <button type="button" class="btn btn-primary" id="btnCrudAdd">
-                        <i class="fa-solid fa-user-plus"></i> Agregar
-                    </button>
-                    <!-- Button 2: Editar (Requires row selection) -->
-                    <button type="button" class="btn btn-warning" id="btnCrudEdit" disabled>
-                        <i class="fa-solid fa-user-pen"></i> Editar
-                    </button>
-                    <!-- Button 3: Eliminar (Requires row selection) -->
-                    <button type="button" class="btn btn-danger" id="btnCrudDelete" disabled>
-                        <i class="fa-solid fa-user-minus"></i> Eliminar
+                    <button type="button" id="btnCargarDuplicado" class="btn btn-update"
+                        style="padding: 6px 12px; font-size: 0.8rem;">
+                        <i class="fa-solid fa-pen-to-square"></i> Cargar y Editar
                     </button>
                 </div>
-                <!-- Optional Export utility linking both worlds -->
-                <button type="button" class="btn btn-secondary" id="btnExportExcel">
-                    <i class="fa-solid fa-file-export" style="color: var(--success);"></i> Exportar a Excel
-                </button>
+
+                <form id="formPersona" onsubmit="guardarPersona(event)" class="form-grid">
+                    <input type="hidden" id="personaId">
+
+                    <div class="form-group">
+                        <label>Nombre(s) *</label>
+                        <input type="text" id="nombre" required placeholder="Ej. MARÍA GUADALUPE"
+                            oninput="validarDuplicadoEnPantalla()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Apellido Paterno *</label>
+                        <input type="text" id="apellidoPaterno" required placeholder="Ej. PÉREZ"
+                            oninput="validarDuplicadoEnPantalla()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Apellido Materno *</label>
+                        <input type="text" id="apellidoMaterno" required placeholder="Ej. GÓMEZ"
+                            oninput="validarDuplicadoEnPantalla()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Teléfono *</label>
+                        <input type="tel" id="telefono" required placeholder="Ej. 7751234567"
+                            oninput="validarDuplicadoEnPantalla()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sección Electoral *</label>
+                        <input type="text" id="seccion" required placeholder="Ej. 1396">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Localidad *</label>
+                        <input type="text" id="localidad" required placeholder="Ej. Tlanalapa">
+                    </div>
+
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Dirección *</label>
+                        <input type="text" id="direccion" required placeholder="Ej. Av. Hidalgo #12, Col. Centro">
+                    </div>
+
+                    <div style="grid-column: 1 / -1; display: flex; gap: 10px; margin-top: 10px;">
+                        <button type="submit" id="btnSubmitForm" class="btn btn-morena" style="flex: 1;">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar Registro
+                        </button>
+                        <button type="button" class="btn btn-sec" onclick="limpiarFormulario()">
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
             </div>
-        </div>
+        </section>
+
     </div>
-
-    <!-- Animated Modal Dialog (Add / Edit Form) -->
-    <div class="modal-overlay" id="formModal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2 id="modalTitle"><i class="fa-solid fa-user-plus"></i> Registrar Usuario</h2>
-                <button class="modal-close" id="btnModalClose">&times;</button>
-            </div>
-            <form id="modalUserForm">
-                <input type="hidden" id="formUserId">
-
-                <div class="form-group">
-                    <label for="nombre">Nombre Completo</label>
-                    <div class="input-wrapper">
-                        <input type="text" id="nombre" placeholder="Ej. Carlos Mendoza Ramos" required
-                            autocomplete="off">
-                        <i class="fa-solid fa-user"></i>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="telefono">Teléfono</label>
-                    <div class="input-wrapper">
-                        <input type="tel" id="telefono" placeholder="Ej. 5512345678" required autocomplete="off">
-                        <i class="fa-solid fa-phone"></i>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="seccion">Sección</label>
-                    <div class="input-wrapper">
-                        <input type="text" id="seccion" placeholder="Ej. Logística / Finanzas" required
-                            autocomplete="off">
-                        <i class="fa-solid fa-building"></i>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" id="btnModalCancel">Cancelar</button>
-                    <button type="submit" class="btn btn-primary" id="btnModalSubmit">Guardar</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- SheetJS (XLSX) Library -->
-    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
-    <!-- SweetAlert2 Library -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
-        // State variables
-        let users = [];
-        let filteredUsers = [];
-        let selectedUserId = null;
-        let dbConnected = false;
-        let isEditMode = false;
+        const STORAGE_KEY_BASE = 'retlanalapa_base_v5';
+        let seccionActualSeleccionada = null;
+        let idPersonaDuplicadaEncontrada = null;
+        let filtroEstadoActual = 'todos';
 
-        // UI Selectors
-        const connectionBadge = document.getElementById('connectionBadge');
-        const connectionText = document.getElementById('connectionText');
-        const importPanel = document.getElementById('importPanel');
-        const btnImportTrigger = document.getElementById('btnImportTrigger');
-        const excelFileInput = document.getElementById('excelFileInput');
-        const btnSkipImport = document.getElementById('btnSkipImport');
-        const btnShowImportManual = document.getElementById('btnShowImportManual');
+        const padronExcelBase = [
+            { id: 1, nombre: "ANABEL", apellidoPaterno: "AMBRIZ", apellidoMaterno: "DÁVILA", direccion: "Centro Tlanalapa", telefono: "7911022493", seccion: "1396", localidad: "Tlanalapa", confirmado: false },
+            { id: 2, nombre: "ULISES", apellidoPaterno: "JUAREZ", apellidoMaterno: "CONTRERAS", direccion: "Calle Principal #45", telefono: "7716997023", seccion: "1396", localidad: "Tlanalapa", confirmado: false },
+            { id: 3, nombre: "DIEGO", apellidoPaterno: "GARCÍA", apellidoMaterno: "CASTILLO", direccion: "Av. Zaragoza #12", telefono: "7751879199", seccion: "1397", localidad: "Tlanalapa", confirmado: false },
+            { id: 4, nombre: "IRVING LEONEL", apellidoPaterno: "MARTÍNEZ", apellidoMaterno: "", direccion: "Conocido", telefono: "2223108139", seccion: "1398", localidad: "Tlanalapa", confirmado: false },
+            { id: 5, nombre: "MARIA DEL CARMEN", apellidoPaterno: "MARTINEZ", apellidoMaterno: "ORTEGA", direccion: "Calle Morelos #8", telefono: "7751375719", seccion: "1399", localidad: "Tlanalapa", confirmado: false },
+            { id: 6, nombre: "FANY", apellidoPaterno: "JUÁREZ", apellidoMaterno: "MUÑOZ", direccion: "Barrio Alto", telefono: "7751302462", seccion: "1396", localidad: "Tlanalapa", confirmado: false },
+            { id: 7, nombre: "RICARDO", apellidoPaterno: "OLVERA", apellidoMaterno: "ALONSO", direccion: "Calle Reforma #102", telefono: "7751313682", seccion: "1401", localidad: "Chimalpa", confirmado: false },
+            { id: 8, nombre: "ADRIAN DE JESUS", apellidoPaterno: "MENDEZ", apellidoMaterno: "RAMIREZ", direccion: "Av. Juárez #55", telefono: "7712609578", seccion: "1397", localidad: "Tlanalapa", confirmado: false },
+            { id: 9, nombre: "EDGAR", apellidoPaterno: "SANCHEZ", apellidoMaterno: "ORTEGA", direccion: "Calle Hidalgo #3", telefono: "7713019218", seccion: "1396", localidad: "Tlanalapa", confirmado: false },
+            { id: 10, nombre: "MAYRA", apellidoPaterno: "FLORES", apellidoMaterno: "CAMACHO", direccion: "Calle Mina #15", telefono: "7752367829", seccion: "1396", localidad: "Tlanalapa", confirmado: false }
+        ];
 
-        const searchInput = document.getElementById('searchInput');
-        const pillTotalCount = document.getElementById('pillTotalCount');
-        const tableBody = document.getElementById('tableBody');
-        const tableEmptyState = document.getElementById('tableEmptyState');
-
-        const btnCrudAdd = document.getElementById('btnCrudAdd');
-        const btnCrudEdit = document.getElementById('btnCrudEdit');
-        const btnCrudDelete = document.getElementById('btnCrudDelete');
-        const btnExportExcel = document.getElementById('btnExportExcel');
-
-        // Modal selectors
-        const formModal = document.getElementById('formModal');
-        const modalTitle = document.getElementById('modalTitle');
-        const btnModalClose = document.getElementById('btnModalClose');
-        const btnModalCancel = document.getElementById('btnModalCancel');
-        const modalUserForm = document.getElementById('modalUserForm');
-
-        const formUserId = document.getElementById('formUserId');
-        const inputNombre = document.getElementById('nombre');
-        const inputTelefono = document.getElementById('telefono');
-        const inputSeccion = document.getElementById('seccion');
-
-        // Column constants
-        const COL_NAME = 'Nombre Completo';
-        const COL_PHONE = 'Teléfono';
-        const COL_SECTION = 'Sección';
-
-        // Check connection and load users initially
-        window.addEventListener('load', async () => {
-            await checkDatabaseAndLoad();
-        });
-
-        // Fetch users from MySQL database
-        async function checkDatabaseAndLoad(showWelcome = false) {
-            try {
-                // Fetch list from PHP API
-                const response = await fetch('./api.php?action=list');
-                const result = await response.json();
-
-                if (result.status === 'success') {
-                    dbConnected = true;
-                    updateConnectionStatus(true);
-
-                    users = result.data || [];
-                    filteredUsers = [...users];
-
-                    renderTable();
-
-                    // If DB has 0 users, show the Excel one-time import panel
-                    const alreadyImported = localStorage.getItem('xlsx_imported_once') === 'true';
-                    if (users.length === 0 && !alreadyImported) {
-                        importPanel.style.display = 'block';
-                    } else {
-                        importPanel.style.display = 'none';
-                    }
-
-                    if (showWelcome) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Conexión Exitosa',
-                            text: 'Conectado a la base de datos de XAMPP.',
-                            timer: 1500,
-                            showConfirmButton: false,
-                            background: '#111129',
-                            color: '#f8fafc'
-                        });
-                    }
-                } else {
-                    throw new Error(result.message);
+        function obtenerDatosBase() {
+            const data = localStorage.getItem(STORAGE_KEY_BASE);
+            if (!data) {
+                const dataV4 = localStorage.getItem('retlanalapa_base_v4');
+                if (dataV4) {
+                    localStorage.setItem(STORAGE_KEY_BASE, dataV4);
+                    return JSON.parse(dataV4);
                 }
-            } catch (err) {
-                dbConnected = false;
-                updateConnectionStatus(false);
-                console.error(err);
-
-                // Show friendly error dialog
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error de Conexión',
-                    html: `No se pudo conectar a la base de datos de XAMPP.<br><br><small style="color: var(--text-muted)">Asegúrate de tener Apache y MySQL iniciados en el Panel de Control de XAMPP.</small>`,
-                    background: '#111129',
-                    color: '#f8fafc',
-                    confirmButtonColor: '#f43f5e'
-                });
-
-                // Fallback attempt: Let's see if we can auto-load a local file if available
-                users = [];
-                renderTable();
+                localStorage.setItem(STORAGE_KEY_BASE, JSON.stringify(padronExcelBase));
+                return padronExcelBase;
             }
+            return JSON.parse(data);
         }
 
-        // Update top-right connection badge UI
-        function updateConnectionStatus(isConnected) {
-            if (isConnected) {
-                connectionBadge.className = 'status-badge connected';
-                connectionText.textContent = 'MySQL Conectado';
-            } else {
-                connectionBadge.className = 'status-badge disconnected';
-                connectionText.textContent = 'MySQL Desconectado';
-            }
+        function guardarDatosBase(lista) {
+            localStorage.setItem(STORAGE_KEY_BASE, JSON.stringify(lista));
+            actualizarContadoresUI(lista);
+            renderizarBase();
+            renderizarSecciones();
         }
 
-        // Trigger file input click
-        btnImportTrigger.addEventListener('click', () => excelFileInput.click());
-        btnShowImportManual.addEventListener('click', () => excelFileInput.click());
+        function actualizarContadoresUI(lista) {
+            const total = lista.length;
+            const confirmados = lista.filter(p => p.confirmado).length;
+            const pendientes = total - confirmados;
 
-        // Skip import
-        btnSkipImport.addEventListener('click', () => {
-            importPanel.style.display = 'none';
-            localStorage.setItem('xlsx_imported_once', 'true');
-            Swal.fire({
-                icon: 'info',
-                title: 'Inicializado Vacío',
-                text: 'Puedes comenzar a agregar usuarios directamente.',
-                timer: 1500,
-                showConfirmButton: false,
-                background: '#111129',
-                color: '#f8fafc'
+            const totalBaseCount = document.getElementById('totalBaseCount');
+            if (totalBaseCount) totalBaseCount.innerText = total;
+
+            const countTodos = document.getElementById('count-todos');
+            const countConfirmados = document.getElementById('count-confirmados');
+            const countPendientes = document.getElementById('count-pendientes');
+
+            if (countTodos) countTodos.innerText = total;
+            if (countConfirmados) countConfirmados.innerText = confirmados;
+            if (countPendientes) countPendientes.innerText = pendientes;
+        }
+
+        function cambiarPantalla(pantallaId, btn) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+            document.getElementById(pantallaId).classList.add('active');
+            if (btn) btn.classList.add('active');
+
+            if (pantallaId === 'pantalla-base') renderizarBase();
+            if (pantallaId === 'pantalla-secciones') renderizarSecciones();
+        }
+
+        function setFiltroEstado(estado) {
+            filtroEstadoActual = estado;
+
+            document.getElementById('filter-todos').classList.toggle('active', estado === 'todos');
+            document.getElementById('filter-confirmados').classList.toggle('active', estado === 'confirmados');
+            document.getElementById('filter-pendientes').classList.toggle('active', estado === 'pendientes');
+
+            renderizarBase();
+        }
+
+        function normalizarTexto(txt) {
+            return (txt || "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+        }
+
+        function getNombreCompleto(p) {
+            return `${p.nombre || ''} ${p.apellidoPaterno || ''} ${p.apellidoMaterno || ''}`.replace(/\s+/g, ' ').trim();
+        }
+
+        function toggleConfirmado(id) {
+            let personas = obtenerDatosBase();
+            personas = personas.map(p => {
+                if (p.id == id) {
+                    return { ...p, confirmado: !p.confirmado };
+                }
+                return p;
             });
-        });
+            guardarDatosBase(personas);
+        }
 
-        // Handle Excel File upload and parsing
-        excelFileInput.addEventListener('change', async (e) => {
+        function renderizarBase() {
+            const personas = obtenerDatosBase();
+            actualizarContadoresUI(personas);
+
+            const busqueda = normalizarTexto(document.getElementById('buscarBase').value);
+            const tbody = document.getElementById('tablaBase');
+            tbody.innerHTML = '';
+
+            const filtradas = personas.filter(p => {
+                if (filtroEstadoActual === 'confirmados' && !p.confirmado) return false;
+                if (filtroEstadoActual === 'pendientes' && p.confirmado) return false;
+
+                const nomCompleto = normalizarTexto(getNombreCompleto(p));
+                const dir = normalizarTexto(p.direccion);
+                const tel = normalizarTexto(p.telefono);
+                const sec = normalizarTexto(p.seccion);
+                const loc = normalizarTexto(p.localidad);
+
+                return nomCompleto.includes(busqueda) || dir.includes(busqueda) || tel.includes(busqueda) || sec.includes(busqueda) || loc.includes(busqueda);
+            });
+
+            if (filtradas.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 30px;">No se encontraron registros.</td></tr>`;
+                return;
+            }
+
+            filtradas.forEach(p => {
+                const tr = document.createElement('tr');
+                const badge = p.seccion
+                    ? `<span class="badge-seccion">Sec. ${p.seccion}</span>`
+                    : `<span class="badge-no-seccion">Sin Sección</span>`;
+
+                const iconClass = p.confirmado ? 'fa-solid fa-circle-check icon-confirmado' : 'fa-regular fa-circle-check icon-no-confirmado';
+                const iconTitle = p.confirmado ? 'Confirmado (Clic para desmarcar)' : 'Sin confirmar (Clic para marcar)';
+
+                tr.innerHTML = `
+                    <td style="font-weight: 600;">${p.nombre || '-'}</td>
+                    <td style="font-weight: 600;">${p.apellidoPaterno || '-'}</td>
+                    <td style="font-weight: 600;">${p.apellidoMaterno || '-'}</td>
+                    <td style="color: var(--text-muted);">${p.direccion || '-'}</td>
+                    <td>${p.telefono || '-'}</td>
+                    <td>${badge}</td>
+                    <td>${p.localidad || '-'}</td>
+                    <td style="text-align: right; white-space: nowrap;">
+                        <button class="btn btn-sec" style="padding: 5px 10px; font-size: 0.8rem;" onclick="editarPersona(${p.id})"><i class="fa-solid fa-pen"></i> Editar</button>
+                        <button class="btn btn-morena" style="padding: 5px 10px; font-size: 0.8rem;" onclick="eliminarPersona(${p.id})"><i class="fa-solid fa-trash"></i></button>
+                        <button class="btn-confirm-check" title="${iconTitle}" onclick="toggleConfirmado(${p.id})">
+                            <i class="${iconClass}"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderizarSecciones() {
+            const personas = obtenerDatosBase();
+            const listaDiv = document.getElementById('listaSecciones');
+            listaDiv.innerHTML = '';
+
+            const secciones = [...new Set(personas.map(p => (p.seccion || "").toString().trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+            if (secciones.length === 0) {
+                listaDiv.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem;">No hay secciones registradas.</p>`;
+                document.getElementById('tablaPorSeccion').innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Sin datos para mostrar.</td></tr>`;
+                return;
+            }
+
+            secciones.forEach(sec => {
+                const count = personas.filter(p => (p.seccion || "").toString().trim() === sec).length;
+                const btn = document.createElement('button');
+                btn.className = `btn btn-sec ${seccionActualSeleccionada === sec ? 'seccion-activa' : ''}`;
+                btn.style.justifyContent = 'space-between';
+                btn.style.width = '100%';
+                btn.innerHTML = `<span>Sección ${sec}</span> <span class="badge-seccion">${count}</span>`;
+                btn.onclick = () => mostrarDetalleSeccion(sec);
+                listaDiv.appendChild(btn);
+            });
+
+            if (seccionActualSeleccionada && secciones.includes(seccionActualSeleccionada)) {
+                mostrarDetalleSeccion(seccionActualSeleccionada);
+            } else if (secciones.length > 0) {
+                mostrarDetalleSeccion(secciones[0]);
+            }
+        }
+
+        function mostrarDetalleSeccion(sec) {
+            seccionActualSeleccionada = sec;
+
+            document.querySelectorAll('#listaSecciones button').forEach(btn => {
+                if (btn.innerText.includes(`Sección ${sec}`)) {
+                    btn.classList.add('seccion-activa');
+                } else {
+                    btn.classList.remove('seccion-activa');
+                }
+            });
+
+            const personas = obtenerDatosBase().filter(p => (p.seccion || "").toString().trim() === sec);
+            document.getElementById('tituloSeccionSeleccionada').innerText = `Integrantes de Sección ${sec} (${personas.length})`;
+            const tbody = document.getElementById('tablaPorSeccion');
+            tbody.innerHTML = '';
+
+            if (personas.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Sin datos en esta sección</td></tr>`;
+                return;
+            }
+
+            personas.forEach(p => {
+                const tr = document.createElement('tr');
+                const iconClass = p.confirmado ? 'fa-solid fa-circle-check icon-confirmado' : 'fa-regular fa-circle-check icon-no-confirmado';
+
+                tr.innerHTML = `
+                    <td style="font-weight: 600;">${p.nombre || '-'}</td>
+                    <td style="font-weight: 600;">${p.apellidoPaterno || '-'}</td>
+                    <td style="font-weight: 600;">${p.apellidoMaterno || '-'}</td>
+                    <td style="color: var(--text-muted);">${p.direccion || '-'}</td>
+                    <td>${p.telefono || '-'}</td>
+                    <td>${p.localidad || '-'}</td>
+                    <td style="text-align: right; white-space: nowrap;">
+                        <button class="btn btn-sec" style="padding: 4px 8px; font-size: 0.8rem;" onclick="editarPersona(${p.id})">
+                            <i class="fa-solid fa-pen"></i> Editar
+                        </button>
+                        <button class="btn-confirm-check" onclick="toggleConfirmado(${p.id})">
+                            <i class="${iconClass}"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function validarDuplicadoEnPantalla() {
+            const currentId = document.getElementById('personaId').value;
+            if (currentId) return;
+
+            const nombre = document.getElementById('nombre').value;
+            const apPat = document.getElementById('apellidoPaterno').value;
+            const apMat = document.getElementById('apellidoMaterno').value;
+            const tel = document.getElementById('telefono').value.trim();
+
+            const inputNom = document.getElementById('nombre');
+            const inputPat = document.getElementById('apellidoPaterno');
+            const inputMat = document.getElementById('apellidoMaterno');
+            const inputTel = document.getElementById('telefono');
+
+            const nombreCompletoNorm = normalizarTexto(`${nombre} ${apPat} ${apMat}`);
+            const personas = obtenerDatosBase();
+
+            [inputNom, inputPat, inputMat, inputTel].forEach(i => i.classList.remove('field-duplicate'));
+
+            if (nombreCompletoNorm.length < 5 && tel.length < 7) {
+                ocultarAlertaDuplicado();
+                return;
+            }
+
+            const duplicado = personas.find(p => {
+                const nombreExistente = normalizarTexto(getNombreCompleto(p));
+                const telExistente = normalizarTexto(p.telefono);
+
+                const coincideNombre = (nombre.length > 1 && apPat.length > 1) && (nombreExistente === nombreCompletoNorm);
+                const coincideTel = tel.length >= 7 && telExistente !== "" && telExistente === tel;
+
+                return coincideNombre || coincideTel;
+            });
+
+            if (duplicado) {
+                idPersonaDuplicadaEncontrada = duplicado.id;
+
+                if (normalizarTexto(getNombreCompleto(duplicado)) === nombreCompletoNorm) {
+                    inputNom.classList.add('field-duplicate');
+                    inputPat.classList.add('field-duplicate');
+                    inputMat.classList.add('field-duplicate');
+                }
+                if (tel.length >= 7 && normalizarTexto(duplicado.telefono) === tel) {
+                    inputTel.classList.add('field-duplicate');
+                }
+
+                mostrarAlertaDuplicado(duplicado);
+            } else {
+                ocultarAlertaDuplicado();
+            }
+        }
+
+        function mostrarAlertaDuplicado(persona) {
+            const banner = document.getElementById('bannerAlerta');
+            const bannerTexto = document.getElementById('bannerTexto');
+            const btnCargar = document.getElementById('btnCargarDuplicado');
+            const btnSubmit = document.getElementById('btnSubmitForm');
+
+            bannerTexto.innerHTML = `<strong>Aviso en pantalla:</strong> <b>${getNombreCompleto(persona)}</b> ya existe en la base.`;
+            banner.classList.add('visible');
+
+            btnSubmit.className = "btn btn-update";
+            btnSubmit.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Actualizar Persona Existente`;
+
+            btnCargar.onclick = () => editarPersona(persona.id);
+        }
+
+        function ocultarAlertaDuplicado() {
+            const banner = document.getElementById('bannerAlerta');
+            const btnSubmit = document.getElementById('btnSubmitForm');
+            banner.classList.remove('visible');
+            idPersonaDuplicadaEncontrada = null;
+
+            if (!document.getElementById('personaId').value) {
+                btnSubmit.className = "btn btn-morena";
+                btnSubmit.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Guardar Registro`;
+            }
+        }
+
+        function guardarPersona(e) {
+            e.preventDefault();
+            let id = document.getElementById('personaId').value;
+
+            if (!id && idPersonaDuplicadaEncontrada) {
+                id = idPersonaDuplicadaEncontrada;
+            }
+
+            const nombre = document.getElementById('nombre').value.trim();
+            const apellidoPaterno = document.getElementById('apellidoPaterno').value.trim();
+            const apellidoMaterno = document.getElementById('apellidoMaterno').value.trim();
+            const direccion = document.getElementById('direccion').value.trim();
+            const telefono = document.getElementById('telefono').value.trim();
+            const seccion = document.getElementById('seccion').value.trim();
+            const localidad = document.getElementById('localidad').value.trim();
+
+            let personas = obtenerDatosBase();
+
+            if (id) {
+                id = Number(id);
+                personas = personas.map(p => p.id == id ? { id, nombre, apellidoPaterno, apellidoMaterno, direccion, telefono, seccion, localidad, confirmado: true } : p);
+            } else {
+                id = Date.now();
+                personas.push({ id, nombre, apellidoPaterno, apellidoMaterno, direccion, telefono, seccion, localidad, confirmado: true });
+            }
+
+            seccionActualSeleccionada = seccion;
+
+            guardarDatosBase(personas);
+            limpiarFormulario();
+
+            Swal.fire({
+                icon: 'success',
+                title: id ? '¡Registro Actualizado!' : '¡Registro Guardado!',
+                text: 'La persona se ha guardado y marcado como confirmada.',
+                confirmButtonColor: '#691c32',
+                timer: 2000,
+                showConfirmButton: false
+            });
+
+            cambiarPantalla('pantalla-base', document.querySelectorAll('.tab-btn')[0]);
+        }
+
+        function editarPersona(id) {
+            const p = obtenerDatosBase().find(item => item.id == id);
+            if (!p) return;
+
+            limpiarFormulario();
+
+            document.getElementById('personaId').value = p.id;
+            document.getElementById('nombre').value = p.nombre || '';
+            document.getElementById('apellidoPaterno').value = p.apellidoPaterno || '';
+            document.getElementById('apellidoMaterno').value = p.apellidoMaterno || '';
+            document.getElementById('direccion').value = p.direccion || '';
+            document.getElementById('telefono').value = p.telefono || '';
+            document.getElementById('seccion').value = p.seccion || '';
+            document.getElementById('localidad').value = p.localidad || '';
+
+            document.getElementById('tituloFormulario').innerHTML = '<i class="fa-solid fa-user-pen"></i> Editar Registro Existente';
+
+            const btnSubmit = document.getElementById('btnSubmitForm');
+            btnSubmit.className = "btn btn-update";
+            btnSubmit.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Actualizar Persona`;
+
+            cambiarPantalla('pantalla-registro', document.querySelectorAll('.tab-btn')[2]);
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('formPersona').reset();
+            document.getElementById('personaId').value = '';
+            document.getElementById('tituloFormulario').innerHTML = '<i class="fa-solid fa-user-plus"></i> Registrar Persona';
+
+            const btnSubmit = document.getElementById('btnSubmitForm');
+            btnSubmit.className = "btn btn-morena";
+            btnSubmit.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Guardar Registro`;
+
+            const inputs = ['nombre', 'apellidoPaterno', 'apellidoMaterno', 'telefono'];
+            inputs.forEach(id => document.getElementById(id).classList.remove('field-duplicate'));
+
+            ocultarAlertaDuplicado();
+        }
+
+        function eliminarPersona(id) {
+            Swal.fire({
+                title: '¿Eliminar registro?',
+                text: "Esta acción lo eliminará de la base unificada.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#691c32',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let personas = obtenerDatosBase().filter(p => p.id != id);
+                    guardarDatosBase(personas);
+                }
+            });
+        }
+
+        function procesarArchivoExcel(e) {
             const file = e.target.files[0];
             if (!file) return;
 
-            // Show reading state indicator
-            Swal.fire({
-                title: 'Leyendo archivo Excel...',
-                allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                },
-                background: '#111129',
-                color: '#f8fafc'
-            });
+            const reader = new FileReader();
+            reader.onload = function (evt) {
+                try {
+                    const data = new Uint8Array(evt.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const jsonDatos = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
 
-            try {
-                const arrayBuffer = await file.arrayBuffer();
-                const workbook = XLSX.read(arrayBuffer, { type: 'array' });
-                const sheetName = workbook.SheetNames[0];
-                const sheet = workbook.Sheets[sheetName];
-
-                // 1. Try parsing as a 2D array (header: 1) which is extremely robust against column name encoding mismatches and empty leading rows!
-                const rows2D = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-                let formattedUsers = [];
-
-                if (rows2D && rows2D.length > 0) {
-                    // Find the actual header row by scanning for typical table column identifiers
-                    let headerRowIdx = -1;
-                    let nameIdx = -1;
-                    let phoneIdx = -1;
-                    let secIdx = -1;
-
-                    for (let r = 0; r < Math.min(rows2D.length, 12); r++) {
-                        const row = rows2D[r];
-                        if (!row || row.length === 0) continue;
-
-                        // Build a dense array of cell strings using a standard loop to bypass sparse array issues in JS!
-                        const lowerCells = [];
-                        for (let i = 0; i < row.length; i++) {
-                            lowerCells.push(String(row[i] || '').trim().toLowerCase());
-                        }
-
-                        // Check if this row looks like a header row (with safety checks for undefined elements)
-                        const tempNameIdx = lowerCells.findIndex(c => c && (c.includes('nom') || c.includes('completo') || c.includes('name')));
-                        const tempPhoneIdx = lowerCells.findIndex(c => c && (c.includes('tel') || c.includes('cel') || c.includes('pho') || c.includes('fon') || c.includes('tlf')));
-                        const tempSecIdx = lowerCells.findIndex(c => c && (c.includes('sec') || c.includes('are') || c.includes('dep') || c.includes('work') || c.includes('cargo')));
-
-                        // If we find at least a name and either a phone or a section/cargo, it's our header row!
-                        if (tempNameIdx !== -1 && (tempPhoneIdx !== -1 || tempSecIdx !== -1)) {
-                            headerRowIdx = r;
-                            nameIdx = tempNameIdx;
-                            phoneIdx = tempPhoneIdx;
-
-                            // Make sure we select the specific "sección" column, falling back to other identifiers if needed
-                            let targetSecIdx = lowerCells.findIndex(c => c && (c.includes('secc') || c.includes('sección') || c.includes('seccion')));
-                            if (targetSecIdx === -1) {
-                                targetSecIdx = tempSecIdx; // Fallback to 'cargo', 'are', 'dep'
-                            }
-                            secIdx = targetSecIdx;
-                            break;
-                        }
+                    if (jsonDatos.length === 0) {
+                        Swal.fire('Atención', 'El archivo Excel está vacío o no tiene el formato correcto.', 'warning');
+                        return;
                     }
 
-                    // Fallbacks if no header row was detected (default to first row and standard indices)
-                    let startRowIdx = 1;
-                    if (headerRowIdx === -1) {
-                        headerRowIdx = 0;
-                        nameIdx = 0;
-                        phoneIdx = 1;
-                        secIdx = 2;
-                        startRowIdx = 1;
-                    } else {
-                        startRowIdx = headerRowIdx + 1;
-                    }
+                    let baseActual = obtenerDatosBase();
+                    let agregados = 0;
+                    let actualizados = 0;
 
-                    // Parse data rows starting right after the detected header row
-                    for (let i = startRowIdx; i < rows2D.length; i++) {
-                        const row = rows2D[i];
-                        if (!row || row.length === 0) continue;
-
-                        const nombre = String(row[nameIdx] !== undefined && row[nameIdx] !== null ? row[nameIdx] : '').trim();
-                        const telefono = String(row[phoneIdx] !== undefined && row[phoneIdx] !== null ? row[phoneIdx] : '').trim();
-                        const seccion = String(row[secIdx] !== undefined && row[secIdx] !== null ? row[secIdx] : '').trim();
-
-                        // Skip empty rows, duplicates of headers, or total summaries
-                        if (nombre !== '' && nombre.toLowerCase() !== 'nombre' && !nombre.toLowerCase().includes('comit') && !nombre.toLowerCase().includes('total')) {
-                            formattedUsers.push({ nombre, telefono, seccion });
-                        }
-                    }
-                }
-
-                // 2. Fallback: If 2D array parsing yielded no rows, try object parsing with fuzzy key matching
-                if (formattedUsers.length === 0) {
-                    const rawData = XLSX.utils.sheet_to_json(sheet, { defval: "" });
-                    formattedUsers = rawData.map(row => {
-                        let nombre = '';
-                        let telefono = '';
-                        let seccion = '';
-
-                        for (let key in row) {
-                            const cleanKey = key.toLowerCase().trim();
-                            if (cleanKey.includes('nom') || cleanKey.includes('completo') || cleanKey.includes('name')) {
-                                nombre = String(row[key] || '').trim();
-                            } else if (cleanKey.includes('tel') || cleanKey.includes('cel') || cleanKey.includes('pho') || cleanKey.includes('fon')) {
-                                telefono = String(row[key] || '').trim();
-                            } else if (cleanKey.includes('sec') || cleanKey.includes('are') || cleanKey.includes('dep') || cleanKey.includes('sec') || cleanKey.includes('cargo')) {
-                                seccion = String(row[key] || '').trim();
-                            }
-                        }
-
-                        return { nombre, telefono, seccion };
-                    }).filter(u => u.nombre !== '');
-                }
-
-                if (!formattedUsers || formattedUsers.length === 0) {
-                    throw new Error("El archivo de Excel se encuentra vacío o no contiene columnas reconocibles.");
-                }
-
-                // Send bulk insert payload to PHP backend
-                const importRes = await fetch('./api.php?action=import', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ users: formattedUsers })
-                });
-
-                const importResult = await importRes.json();
-
-                if (importResult.status === 'success') {
-                    // Save one-time import token
-                    localStorage.setItem('xlsx_imported_once', 'true');
-                    importPanel.style.display = 'none';
-                    excelFileInput.value = ''; // Reset input
-
-                    Swal.fire({
-                        icon: 'success',
-                        title: '¡Importación Completa!',
-                        text: `Se importaron ${importResult.imported} nuevos usuarios (Omitidos: ${importResult.skipped} duplicados).`,
-                        background: '#111129',
-                        color: '#f8fafc',
-                        confirmButtonColor: '#6366f1'
-                    });
-
-                    // Refresh users from MySQL
-                    await checkDatabaseAndLoad();
-                } else {
-                    throw new Error(importResult.message);
-                }
-            } catch (err) {
-                console.error(err);
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error al Importar',
-                    text: err.message || 'No se pudo procesar el archivo Excel. Verifica el formato e intenta nuevamente.',
-                    background: '#111129',
-                    color: '#f8fafc',
-                    confirmButtonColor: '#f43f5e'
-                });
-            }
-        });
-
-        // Live search filter
-        searchInput.addEventListener('input', () => {
-            const query = searchInput.value.trim().toLowerCase();
-            if (query === '') {
-                filteredUsers = [...users];
-            } else {
-                filteredUsers = users.filter(user =>
-                    user.nombre.toLowerCase().includes(query) ||
-                    user.telefono.toLowerCase().includes(query) ||
-                    user.seccion.toLowerCase().includes(query)
-                );
-            }
-            renderTable();
-        });
-
-        // Render rows dynamically into table body
-        function renderTable() {
-            tableBody.innerHTML = '';
-            selectedUserId = null;
-            updateCrudButtonsState();
-
-            if (filteredUsers.length === 0) {
-                tableEmptyState.style.display = 'block';
-                pillTotalCount.textContent = '0 Registros';
-                return;
-            }
-
-            tableEmptyState.style.display = 'none';
-            pillTotalCount.textContent = `${filteredUsers.length} Registros`;
-
-            filteredUsers.forEach(user => {
-                const tr = document.createElement('tr');
-                tr.dataset.id = user.id;
-
-                // Table columns: ID, Nombre, Telefono, Seccion, Acciones
-                tr.innerHTML = `
-                    <td class="muted">#${user.id}</td>
-                    <td class="bold">${escapeHtml(user.nombre)}</td>
-                    <td>${escapeHtml(user.telefono)}</td>
-                    <td>${escapeHtml(user.seccion)}</td>
-                    <td>
-                        <div class="actions-cell" onclick="event.stopPropagation()">
-                            <button class="btn-icon edit" title="Editar este usuario" onclick="handleInlineEdit(${user.id})">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                            <button class="btn-icon delete" title="Eliminar este usuario" onclick="handleInlineDelete(${user.id})">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
-                    </td>
-                `;
-
-                // Handle row selection clicking
-                tr.addEventListener('click', () => {
-                    if (tr.classList.contains('selected')) {
-                        tr.classList.remove('selected');
-                        selectedUserId = null;
-                    } else {
-                        // Remove selection from previous rows
-                        document.querySelectorAll('#tableBody tr').forEach(r => r.classList.remove('selected'));
-                        tr.classList.add('selected');
-                        selectedUserId = parseInt(user.id);
-                    }
-                    updateCrudButtonsState();
-                });
-
-                tableBody.appendChild(tr);
-            });
-        }
-
-        // Enable or disable main CRUD buttons based on row selection
-        function updateCrudButtonsState() {
-            if (selectedUserId !== null) {
-                btnCrudEdit.removeAttribute('disabled');
-                btnCrudDelete.removeAttribute('disabled');
-            } else {
-                btnCrudEdit.setAttribute('disabled', 'true');
-                btnCrudDelete.setAttribute('disabled', 'true');
-            }
-        }
-
-        // Helper string sanitizer
-        function escapeHtml(text) {
-            const map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            };
-            return String(text).replace(/[&<>"']/g, m => map[m]);
-        }
-
-        // --- Modals and CRUD Trigger Actions ---
-
-        // Modal triggers
-        btnCrudAdd.addEventListener('click', () => openModal(false));
-        btnCrudEdit.addEventListener('click', () => {
-            if (selectedUserId) handleInlineEdit(selectedUserId);
-        });
-        btnCrudDelete.addEventListener('click', () => {
-            if (selectedUserId) handleInlineDelete(selectedUserId);
-        });
-
-        // Close modal triggers
-        btnModalClose.addEventListener('click', closeModal);
-        btnModalCancel.addEventListener('click', closeModal);
-        formModal.addEventListener('click', (e) => {
-            if (e.target === formModal) closeModal();
-        });
-
-        // Open modal in ADD (isEdit = false) or EDIT (isEdit = true) mode
-        function openModal(isEdit, data = null) {
-            isEditMode = isEdit;
-            modalUserForm.reset();
-
-            if (isEdit) {
-                modalTitle.innerHTML = `<i class="fa-solid fa-user-pen" style="color: var(--warning)"></i> Editar Usuario`;
-                btnModalSubmit.textContent = 'Actualizar Cambios';
-                btnModalSubmit.className = 'btn btn-warning';
-
-                if (data) {
-                    formUserId.value = data.id;
-                    inputNombre.value = data.nombre;
-                    inputTelefono.value = data.telefono;
-                    inputSeccion.value = data.seccion;
-                }
-            } else {
-                modalTitle.innerHTML = `<i class="fa-solid fa-user-plus" style="color: var(--primary)"></i> Registrar Usuario`;
-                btnModalSubmit.textContent = 'Guardar Registro';
-                btnModalSubmit.className = 'btn btn-primary';
-                formUserId.value = '';
-            }
-
-            formModal.classList.add('active');
-            inputNombre.focus();
-        }
-
-        // Close modal
-        function closeModal() {
-            formModal.classList.remove('active');
-        }
-
-        // Add / Edit submission form
-        modalUserForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            if (!dbConnected) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Sin conexión',
-                    text: 'No es posible guardar cambios sin conexión a XAMPP MySQL.',
-                    background: '#111129',
-                    color: '#f8fafc'
-                });
-                return;
-            }
-
-            const nombre = inputNombre.value.trim();
-            const telefono = inputTelefono.value.trim();
-            const seccion = inputSeccion.value.trim();
-            const id = formUserId.value;
-
-            const payload = { nombre, telefono, seccion };
-            let url = './api.php?action=add';
-
-            if (isEditMode) {
-                payload.id = parseInt(id);
-                url = './api.php?action=edit';
-            }
-
-            // Show saving loader
-            Swal.fire({
-                title: isEditMode ? 'Actualizando usuario...' : 'Guardando usuario...',
-                allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                },
-                background: '#111129',
-                color: '#f8fafc'
-            });
-
-            try {
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                const result = await response.json();
-
-                if (result.status === 'success') {
-                    closeModal();
-                    Swal.fire({
-                        icon: 'success',
-                        title: isEditMode ? '¡Actualizado!' : '¡Registrado!',
-                        text: result.message,
-                        timer: 2000,
-                        showConfirmButton: false,
-                        background: '#111129',
-                        color: '#f8fafc'
-                    });
-
-                    // Refresh data
-                    await checkDatabaseAndLoad();
-                } else if (result.status === 'duplicate') {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Usuario Duplicado',
-                        text: result.message,
-                        background: '#111129',
-                        color: '#f8fafc',
-                        confirmButtonColor: '#f59e0b'
-                    });
-                } else {
-                    throw new Error(result.message);
-                }
-            } catch (err) {
-                console.error(err);
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error al Guardar',
-                    text: err.message || 'Ocurrió un error inesperado al procesar la solicitud.',
-                    background: '#111129',
-                    color: '#f8fafc',
-                    confirmButtonColor: '#f43f5e'
-                });
-            }
-        });
-
-        // Inline actions delegates
-        function handleInlineEdit(id) {
-            const user = users.find(u => parseInt(u.id) === parseInt(id));
-            if (user) {
-                openModal(true, user);
-            }
-        }
-
-        // Inline or selection delete delegate
-        function handleInlineDelete(id) {
-            const user = users.find(u => parseInt(u.id) === parseInt(id));
-            if (!user) return;
-
-            Swal.fire({
-                icon: 'warning',
-                title: '¿Eliminar Usuario?',
-                html: `¿Estás seguro de que deseas borrar a <strong>"${escapeHtml(user.nombre)}"</strong>?<br>Esta acción no se puede deshacer.`,
-                showCancelButton: true,
-                confirmButtonColor: '#ef4444',
-                cancelButtonColor: 'rgba(255,255,255,0.08)',
-                confirmButtonText: 'Sí, Eliminar',
-                cancelButtonText: 'Cancelar',
-                background: '#111129',
-                color: '#f8fafc'
-            }).then(async (result) => {
-                if (result.isConfirmed) {
-                    // Show progress loader
-                    Swal.fire({
-                        title: 'Eliminando usuario...',
-                        allowOutsideClick: false,
-                        didOpen: () => {
-                            Swal.showLoading();
-                        },
-                        background: '#111129',
-                        color: '#f8fafc'
-                    });
-
-                    try {
-                        const response = await fetch('./api.php?action=delete', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ id: parseInt(id) })
+                    jsonDatos.forEach(row => {
+                        let normalizedRow = {};
+                        Object.keys(row).forEach(key => {
+                            let cleanKey = key.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                            normalizedRow[cleanKey] = row[key];
                         });
 
-                        const deleteResult = await response.json();
+                        const nombre = normalizedRow['nombre'] || normalizedRow['nombres'] || normalizedRow['nombre(s)'] || '';
+                        const apPat = normalizedRow['apellido paterno'] || normalizedRow['paterno'] || normalizedRow['apellidopaterno'] || '';
+                        const apMat = normalizedRow['apellido materno'] || normalizedRow['materno'] || normalizedRow['apellidomaterno'] || '';
+                        const dir = normalizedRow['direccion'] || normalizedRow['domicilio'] || normalizedRow['calle'] || '';
+                        const tel = String(normalizedRow['telefono'] || normalizedRow['celular'] || normalizedRow['tel'] || '').trim();
+                        const sec = String(normalizedRow['seccion'] || normalizedRow['sec'] || '').trim();
+                        const loc = normalizedRow['localidad'] || normalizedRow['municipio'] || '';
 
-                        if (deleteResult.status === 'success') {
-                            Swal.fire({
-                                icon: 'success',
-                                title: '¡Eliminado!',
-                                text: deleteResult.message,
-                                timer: 1500,
-                                showConfirmButton: false,
-                                background: '#111129',
-                                color: '#f8fafc'
-                            });
+                        const nombreCompletoNorm = normalizarTexto(`${nombre} ${apPat} ${apMat}`);
 
-                            await checkDatabaseAndLoad();
+                        if (!nombreCompletoNorm && !tel) return;
+
+                        const indexExistente = baseActual.findIndex(p => {
+                            const nombreExistente = normalizarTexto(getNombreCompleto(p));
+                            const telExistente = normalizarTexto(p.telefono);
+
+                            const coincideNombre = nombreCompletoNorm !== "" && nombreExistente === nombreCompletoNorm;
+                            const coincideTel = tel !== "" && telExistente !== "" && telExistente === tel;
+
+                            return coincideNombre || coincideTel;
+                        });
+
+                        if (indexExistente !== -1) {
+                            baseActual[indexExistente] = {
+                                ...baseActual[indexExistente],
+                                direccion: dir || baseActual[indexExistente].direccion,
+                                telefono: tel || baseActual[indexExistente].telefono,
+                                seccion: sec || baseActual[indexExistente].seccion,
+                                localidad: loc || baseActual[indexExistente].localidad,
+                                confirmado: true
+                            };
+                            actualizados++;
                         } else {
-                            throw new Error(deleteResult.message);
+                            const nuevoId = Date.now() + Math.floor(Math.random() * 10000);
+                            baseActual.push({
+                                id: nuevoId,
+                                nombre: String(nombre).trim(),
+                                apellidoPaterno: String(apPat).trim(),
+                                apellidoMaterno: String(apMat).trim(),
+                                direccion: String(dir).trim(),
+                                telefono: tel,
+                                seccion: sec,
+                                localidad: String(loc).trim(),
+                                confirmado: true
+                            });
+                            agregados++;
                         }
-                    } catch (err) {
-                        console.error(err);
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error al Eliminar',
-                            text: err.message || 'No se pudo eliminar al usuario de MySQL.',
-                            background: '#111129',
-                            color: '#f8fafc',
-                            confirmButtonColor: '#f43f5e'
-                        });
-                    }
+                    });
+
+                    guardarDatosBase(baseActual);
+                    document.getElementById('inputSubirExcel').value = '';
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Importación Exitosa',
+                        html: `
+                            <p style="margin-bottom: 8px;"><b style="color: #16a34a;">Nuevos registros cargados:</b> ${agregados}</p>
+                            <p><b style="color: #d97706;">Registros enlazados y actualizados:</b> ${actualizados}</p>
+                        `,
+                        confirmButtonColor: '#691c32'
+                    });
+                } catch (error) {
+                    console.error(error);
+                    Swal.fire('Error', 'Hubo un problema al procesar el archivo Excel.', 'error');
                 }
-            });
+            };
+
+            reader.readAsArrayBuffer(file);
         }
 
-        // --- Export to Excel utility ---
-        btnExportExcel.addEventListener('click', () => {
-            if (users.length === 0) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Sin datos para exportar',
-                    text: 'No existen registros de usuarios en la base de datos para generar un archivo Excel.',
-                    background: '#111129',
-                    color: '#f8fafc',
-                    confirmButtonColor: '#6366f1'
-                });
-                return;
-            }
+        function exportarExcel() {
+            const personas = obtenerDatosBase().map(p => ({
+                "Nombre": p.nombre || "",
+                "Apellido Paterno": p.apellidoPaterno || "",
+                "Apellido Materno": p.apellidoMaterno || "",
+                "Dirección": p.direccion || "",
+                "Teléfono": p.telefono || "",
+                "Sección": p.seccion || "",
+                "Localidad": p.localidad || "",
+                "Confirmado": p.confirmado ? "SÍ" : "NO"
+            }));
 
-            try {
-                // Map database structure to readable spreadsheet structure
-                const dataToExport = users.map(user => {
-                    const row = {};
-                    row[COL_NAME] = user.nombre;
-                    row[COL_PHONE] = user.telefono;
-                    row[COL_SECTION] = user.seccion;
-                    return row;
-                });
+            const ws = XLSX.utils.json_to_sheet(personas);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Base Unificada");
+            XLSX.writeFile(wb, "RETlanalapa_BaseUnificada.xlsx");
+        }
 
-                // Generate spreadsheet using SheetJS
-                const worksheet = XLSX.utils.json_to_sheet(dataToExport);
-                const workbook = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(workbook, worksheet, "Usuarios");
+        function exportarPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('landscape');
 
-                // Download Excel workbook
-                XLSX.writeFile(workbook, 'usuarios_actualizados.xlsx');
+            const personas = obtenerDatosBase();
 
-                Swal.fire({
-                    icon: 'success',
-                    title: '¡Excel Generado!',
-                    text: 'Se descargó el archivo "usuarios_actualizados.xlsx" con la información de la base de datos.',
-                    timer: 2500,
-                    showConfirmButton: false,
-                    background: '#111129',
-                    color: '#f8fafc'
-                });
-            } catch (err) {
-                console.error(err);
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error de Exportación',
-                    text: 'Ocurrió un error inesperado al compilar el libro de Excel.',
-                    background: '#111129',
-                    color: '#f8fafc',
-                    confirmButtonColor: '#f43f5e'
-                });
-            }
+            doc.setFontSize(16);
+            doc.setTextColor(105, 28, 50);
+            doc.text("RETlanalapaConToDO - Reporte de Base Unificada", 14, 18);
+
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text(`Total de registros: ${personas.length}`, 14, 25);
+
+            const tableColumn = ["#", "Nombre", "Ap. Paterno", "Ap. Materno", "Dirección", "Teléfono", "Sección", "Localidad", "Estado"];
+            const tableRows = [];
+
+            personas.forEach((p, index) => {
+                const rowData = [
+                    index + 1,
+                    p.nombre || '-',
+                    p.apellidoPaterno || '-',
+                    p.apellidoMaterno || '-',
+                    p.direccion || '-',
+                    p.telefono || '-',
+                    p.seccion ? `Sec. ${p.seccion}` : 'Sin Sección',
+                    p.localidad || '-',
+                    p.confirmado ? 'Confirmado' : 'Pendiente'
+                ];
+                tableRows.push(rowData);
+            });
+
+            doc.autoTable({
+                head: [tableColumn],
+                body: tableRows,
+                startY: 30,
+                headStyles: { fillColor: [105, 28, 50], textColor: [255, 255, 255] },
+                alternateRowStyles: { fillColor: [250, 250, 250] },
+                styles: { fontSize: 8 }
+            });
+
+            doc.save("RETlanalapa_BaseUnificada.pdf");
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderizarBase();
+            renderizarSecciones();
         });
     </script>
 </body>

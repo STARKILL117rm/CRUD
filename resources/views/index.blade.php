@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>RETlanalapaConToDO - Control Territorial MORENA</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +17,6 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!-- SheetJS para leer y exportar a Excel -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-
     <!-- jsPDF y AutoTable para exportar a PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
@@ -52,7 +52,6 @@
             padding-bottom: 40px;
         }
 
-        /* Encabezado */
         header {
             background: #ffffff;
             border-bottom: 3px solid var(--morena-guinda);
@@ -77,8 +76,8 @@
         }
 
         .brand-logo img {
-            width: 45px;
-            height: 45px;
+            width: 50px;
+            height: 50px;
             border-radius: 10px;
             border: 2px solid var(--morena-gold);
             object-fit: cover;
@@ -97,7 +96,6 @@
             font-weight: 600;
         }
 
-        /* Navegación por pestañas */
         .nav-tabs {
             display: flex;
             gap: 8px;
@@ -129,7 +127,6 @@
             box-shadow: 0 2px 8px rgba(105, 28, 50, 0.25);
         }
 
-        /* Contenedor Principal */
         .container {
             max-width: 1250px;
             margin: 25px auto;
@@ -150,7 +147,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Cards y Tablas */
         .card-panel {
             background: var(--card-light);
             border: 1px solid var(--border-color);
@@ -164,7 +160,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
+            gap: 12px;
             margin-bottom: 20px;
             flex-wrap: wrap;
         }
@@ -172,7 +168,8 @@
         .search-box {
             position: relative;
             flex-grow: 1;
-            max-width: 350px;
+            min-width: 240px;
+            max-width: 320px;
         }
 
         .search-box input {
@@ -199,7 +196,6 @@
             color: var(--text-muted);
         }
 
-        /* Grupo de filtros */
         .filter-group {
             display: flex;
             background: #f1f5f9;
@@ -254,7 +250,6 @@
             background: var(--row-hover);
         }
 
-        /* Badges */
         .badge-seccion {
             background: var(--morena-guinda-light);
             color: var(--morena-guinda);
@@ -275,7 +270,6 @@
             font-weight: 600;
         }
 
-        /* Formulario */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -336,14 +330,15 @@
         }
 
         .btn {
-            padding: 10px 20px;
+            padding: 9px 14px;
             border: none;
             border-radius: 8px;
             font-weight: 600;
+            font-size: 0.82rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             transition: all 0.3s ease;
         }
 
@@ -373,6 +368,16 @@
 
         .btn-sec:hover {
             background: #e2e8f0;
+        }
+
+        .btn-backup {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        .btn-backup:hover {
+            background: #dbeafe;
         }
 
         .btn-sec.seccion-activa {
@@ -425,15 +430,14 @@
     <header>
         <div class="header-content">
             <div class="brand-logo">
-                <img src="assets/logo.png" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=RETlanalapaConToDO&background=691c32&color=fff&size=64'" alt="Logo RETlanalapaConToDO">
+                <img src="{{ asset('LogoTlanalapa.jpeg') }}" onerror="this.onerror=null; this.src='{{ asset('logo.png') }}'" alt="Logo RETlanalapaConToDO">
                 <div class="brand-title">
                     <h1>RETlanalapaConToDO</h1>
-                    <p>Estructura Territorial y Militancia</p>
+                    <p>Base de Datos MySQL • Control Territorial</p>
                 </div>
             </div>
 
             <nav class="nav-tabs">
-                <!-- AQUÍ ESTÁ EL NÚMERO SUPERIOR QUE AHORA SE ACTUALIZA EN VIVO -->
                 <button class="tab-btn active" onclick="cambiarPantalla('pantalla-base', this)">
                     <i class="fa-solid fa-database"></i> Base Unificada ( <span id="totalBaseCount">0</span> )
                 </button>
@@ -464,16 +468,24 @@
                         <button class="btn-filter" id="filter-pendientes" onclick="setFiltroEstado('pendientes')">Pendientes (<span id="count-pendientes">0</span>)</button>
                     </div>
 
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <input type="file" id="inputSubirExcel" accept=".xlsx, .xls" style="display: none;" onchange="procesarArchivoExcel(event)">
+                        <input type="file" id="inputRestaurarJSON" accept=".json" style="display: none;" onchange="restaurarRespaldoJSON(event)">
+                        
                         <button class="btn btn-sec" onclick="document.getElementById('inputSubirExcel').click()">
                             <i class="fa-solid fa-file-import" style="color: #2563eb;"></i> Subir Excel
                         </button>
                         <button class="btn btn-sec" onclick="exportarExcel()">
-                            <i class="fa-solid fa-file-excel" style="color: #16a34a;"></i> Exportar Excel
+                            <i class="fa-solid fa-file-excel" style="color: #16a34a;"></i> Excel
                         </button>
                         <button class="btn btn-sec" onclick="exportarPDF()">
-                            <i class="fa-solid fa-file-pdf" style="color: #dc2626;"></i> Exportar PDF
+                            <i class="fa-solid fa-file-pdf" style="color: #dc2626;"></i> PDF
+                        </button>
+                        <button class="btn btn-backup" onclick="descargarRespaldoJSON()" title="Descargar copia de seguridad de MySQL">
+                            <i class="fa-solid fa-shield-halved"></i> Respaldar
+                        </button>
+                        <button class="btn btn-backup" onclick="document.getElementById('inputRestaurarJSON').click()" title="Subir respaldo .json directo a MySQL">
+                            <i class="fa-solid fa-upload"></i> Restaurar
                         </button>
                     </div>
                 </div>
@@ -493,7 +505,7 @@
                             </tr>
                         </thead>
                         <tbody id="tablaBase">
-                            <!-- Datos unificados dinámicos -->
+                            <tr><td colspan="8" style="text-align: center; padding: 30px; color: var(--text-muted);">Cargando datos desde MySQL...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -505,9 +517,7 @@
             <div class="grid-2col">
                 <div class="card-panel">
                     <h3 style="margin-bottom: 15px; color: var(--morena-guinda);"><i class="fa-solid fa-list-ol"></i> Secciones Activas</h3>
-                    <div id="listaSecciones" style="display: flex; flex-direction: column; gap: 8px;">
-                        <!-- Lista dinámica -->
-                    </div>
+                    <div id="listaSecciones" style="display: flex; flex-direction: column; gap: 8px;"></div>
                 </div>
 
                 <div class="card-panel">
@@ -601,67 +611,38 @@
 
     </div>
 
-    <!-- TODO EL CÓDIGO JAVASCRIPT VA AQUÍ DENTRO DE LA ETIQUETA SCRIPT -->
     <script>
-        const STORAGE_KEY_BASE = 'retlanalapa_base_v5';
+        const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        let baseCache = [];
         let seccionActualSeleccionada = null;
         let idPersonaDuplicadaEncontrada = null;
         let filtroEstadoActual = 'todos';
 
-        const padronExcelBase = [
-            { id: 1, nombre: "ANABEL", apellidoPaterno: "AMBRIZ", apellidoMaterno: "DÁVILA", direccion: "Centro Tlanalapa", telefono: "7911022493", seccion: "1396", localidad: "Tlanalapa", confirmado: false },
-            { id: 2, nombre: "ULISES", apellidoPaterno: "JUAREZ", apellidoMaterno: "CONTRERAS", direccion: "Calle Principal #45", telefono: "7716997023", seccion: "1396", localidad: "Tlanalapa", confirmado: false },
-            { id: 3, nombre: "DIEGO", apellidoPaterno: "GARCÍA", apellidoMaterno: "CASTILLO", direccion: "Av. Zaragoza #12", telefono: "7751879199", seccion: "1397", localidad: "Tlanalapa", confirmado: false },
-            { id: 4, nombre: "IRVING LEONEL", apellidoPaterno: "MARTÍNEZ", apellidoMaterno: "", direccion: "Conocido", telefono: "2223108139", seccion: "1398", localidad: "Tlanalapa", confirmado: false },
-            { id: 5, nombre: "MARIA DEL CARMEN", apellidoPaterno: "MARTINEZ", apellidoMaterno: "ORTEGA", direccion: "Calle Morelos #8", telefono: "7751375719", seccion: "1399", localidad: "Tlanalapa", confirmado: false },
-            { id: 6, nombre: "FANY", apellidoPaterno: "JUÁREZ", apellidoMaterno: "MUÑOZ", direccion: "Barrio Alto", telefono: "7751302462", seccion: "1396", localidad: "Tlanalapa", confirmado: false },
-            { id: 7, nombre: "RICARDO", apellidoPaterno: "OLVERA", apellidoMaterno: "ALONSO", direccion: "Calle Reforma #102", telefono: "7751313682", seccion: "1401", localidad: "Chimalpa", confirmado: false },
-            { id: 8, nombre: "ADRIAN DE JESUS", apellidoPaterno: "MENDEZ", apellidoMaterno: "RAMIREZ", direccion: "Av. Juárez #55", telefono: "7712609578", seccion: "1397", localidad: "Tlanalapa", confirmado: false },
-            { id: 9, nombre: "EDGAR", apellidoPaterno: "SANCHEZ", apellidoMaterno: "ORTEGA", direccion: "Calle Hidalgo #3", telefono: "7713019218", seccion: "1396", localidad: "Tlanalapa", confirmado: false },
-            { id: 10, nombre: "MAYRA", apellidoPaterno: "FLORES", apellidoMaterno: "CAMACHO", direccion: "Calle Mina #15", telefono: "7752367829", seccion: "1396", localidad: "Tlanalapa", confirmado: false }
-        ];
-
-        function obtenerDatosBase() {
-            const data = localStorage.getItem(STORAGE_KEY_BASE);
-            if (!data) {
-                const dataV4 = localStorage.getItem('retlanalapa_base_v4');
-                if (dataV4) {
-                    localStorage.setItem(STORAGE_KEY_BASE, dataV4);
-                    return JSON.parse(dataV4);
-                }
-                localStorage.setItem(STORAGE_KEY_BASE, JSON.stringify(padronExcelBase));
-                return padronExcelBase;
+        async function cargarDatosDesdeServidor() {
+            try {
+                const res = await fetch('/api/usuarios', {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) throw new Error('Error HTTP ' + res.status);
+                baseCache = await res.json();
+                actualizarContadoresUI(baseCache);
+                renderizarBase();
+                renderizarSecciones();
+            } catch (error) {
+                console.error('Error al cargar datos:', error);
+                Swal.fire('Error de conexión', 'No se pudo conectar con la base de datos MySQL.', 'error');
             }
-            return JSON.parse(data);
         }
 
-        function guardarDatosBase(lista) {
-            localStorage.setItem(STORAGE_KEY_BASE, JSON.stringify(lista));
-            actualizarContadoresUI(lista);
-            renderizarBase();
-            renderizarSecciones();
-        }
-
-        /* FUNCIÓN QUE ACTUALIZA TODOS LOS NÚMEROS DE LA PÁGINA (INCLUYENDO LA BARRA SUPERIOR) */
         function actualizarContadoresUI(lista) {
             const total = lista.length;
             const confirmados = lista.filter(p => p.confirmado).length;
             const pendientes = total - confirmados;
 
-            // Actualiza el número de la pestaña superior
-            const totalBaseCount = document.getElementById('totalBaseCount');
-            if (totalBaseCount) {
-                totalBaseCount.innerText = total;
-            }
-
-            // Actualiza los botones del filtro interno
-            const countTodos = document.getElementById('count-todos');
-            const countConfirmados = document.getElementById('count-confirmados');
-            const countPendientes = document.getElementById('count-pendientes');
-
-            if (countTodos) countTodos.innerText = total;
-            if (countConfirmados) countConfirmados.innerText = confirmados;
-            if (countPendientes) countPendientes.innerText = pendientes;
+            document.getElementById('totalBaseCount').innerText = total;
+            document.getElementById('count-todos').innerText = total;
+            document.getElementById('count-confirmados').innerText = confirmados;
+            document.getElementById('count-pendientes').innerText = pendientes;
         }
 
         function cambiarPantalla(pantallaId, btn) {
@@ -677,11 +658,9 @@
 
         function setFiltroEstado(estado) {
             filtroEstadoActual = estado;
-            
             document.getElementById('filter-todos').classList.toggle('active', estado === 'todos');
             document.getElementById('filter-confirmados').classList.toggle('active', estado === 'confirmados');
             document.getElementById('filter-pendientes').classList.toggle('active', estado === 'pendientes');
-
             renderizarBase();
         }
 
@@ -693,26 +672,33 @@
             return `${p.nombre || ''} ${p.apellidoPaterno || ''} ${p.apellidoMaterno || ''}`.replace(/\s+/g, ' ').trim();
         }
 
-        function toggleConfirmado(id) {
-            let personas = obtenerDatosBase();
-            personas = personas.map(p => {
-                if (p.id == id) {
-                    return { ...p, confirmado: !p.confirmado };
+        async function toggleConfirmado(id) {
+            try {
+                const res = await fetch(`/api/usuarios/${id}/confirmar`, {
+                    method: 'PATCH',
+                    headers: {
+                        'X-CSRF-TOKEN': CSRF_TOKEN,
+                        'Accept': 'application/json'
+                    }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    baseCache = baseCache.map(p => p.id == id ? { ...p, confirmado: data.confirmado } : p);
+                    actualizarContadoresUI(baseCache);
+                    renderizarBase();
+                    renderizarSecciones();
                 }
-                return p;
-            });
-            guardarDatosBase(personas);
+            } catch (err) {
+                console.error(err);
+            }
         }
 
         function renderizarBase() {
-            const personas = obtenerDatosBase();
-            actualizarContadoresUI(personas);
-
             const busqueda = normalizarTexto(document.getElementById('buscarBase').value);
             const tbody = document.getElementById('tablaBase');
             tbody.innerHTML = '';
 
-            const filtradas = personas.filter(p => {
+            const filtradas = baseCache.filter(p => {
                 if (filtroEstadoActual === 'confirmados' && !p.confirmado) return false;
                 if (filtroEstadoActual === 'pendientes' && p.confirmado) return false;
 
@@ -726,7 +712,7 @@
             });
 
             if (filtradas.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 30px;">No se encontraron registros.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 30px;">No se encontraron registros. (Usa el botón "Restaurar" para subir tu respaldo .json a MySQL)</td></tr>`;
                 return;
             }
 
@@ -760,11 +746,10 @@
         }
 
         function renderizarSecciones() {
-            const personas = obtenerDatosBase();
             const listaDiv = document.getElementById('listaSecciones');
             listaDiv.innerHTML = '';
 
-            const secciones = [...new Set(personas.map(p => (p.seccion || "").toString().trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+            const secciones = [...new Set(baseCache.map(p => (p.seccion || "").toString().trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
             if (secciones.length === 0) {
                 listaDiv.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem;">No hay secciones registradas.</p>`;
@@ -773,10 +758,10 @@
             }
 
             secciones.forEach(sec => {
-                const count = personas.filter(p => (p.seccion || "").toString().trim() === sec).length;
+                const count = baseCache.filter(p => (p.seccion || "").toString().trim() === sec).length;
                 const btn = document.createElement('button');
                 btn.className = `btn btn-sec ${seccionActualSeleccionada === sec ? 'seccion-activa' : ''}`;
-                btn.style.justify = 'space-between';
+                btn.style.justifyContent = 'space-between';
                 btn.style.width = '100%';
                 btn.innerHTML = `<span>Sección ${sec}</span> <span class="badge-seccion">${count}</span>`;
                 btn.onclick = () => mostrarDetalleSeccion(sec);
@@ -801,15 +786,10 @@
                 }
             });
 
-            const personas = obtenerDatosBase().filter(p => (p.seccion || "").toString().trim() === sec);
+            const personas = baseCache.filter(p => (p.seccion || "").toString().trim() === sec);
             document.getElementById('tituloSeccionSeleccionada').innerText = `Integrantes de Sección ${sec} (${personas.length})`;
             const tbody = document.getElementById('tablaPorSeccion');
             tbody.innerHTML = '';
-
-            if (personas.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Sin datos en esta sección</td></tr>`;
-                return;
-            }
 
             personas.forEach(p => {
                 const tr = document.createElement('tr');
@@ -850,7 +830,6 @@
             const inputTel = document.getElementById('telefono');
 
             const nombreCompletoNorm = normalizarTexto(`${nombre} ${apPat} ${apMat}`);
-            const personas = obtenerDatosBase();
 
             [inputNom, inputPat, inputMat, inputTel].forEach(i => i.classList.remove('field-duplicate'));
 
@@ -859,19 +838,16 @@
                 return;
             }
 
-            const duplicado = personas.find(p => {
+            const duplicado = baseCache.find(p => {
                 const nombreExistente = normalizarTexto(getNombreCompleto(p));
                 const telExistente = normalizarTexto(p.telefono);
-
                 const coincideNombre = (nombre.length > 1 && apPat.length > 1) && (nombreExistente === nombreCompletoNorm);
                 const coincideTel = tel.length >= 7 && telExistente !== "" && telExistente === tel;
-
                 return coincideNombre || coincideTel;
             });
 
             if (duplicado) {
                 idPersonaDuplicadaEncontrada = duplicado.id;
-                
                 if (normalizarTexto(getNombreCompleto(duplicado)) === nombreCompletoNorm) {
                     inputNom.classList.add('field-duplicate');
                     inputPat.classList.add('field-duplicate');
@@ -880,7 +856,6 @@
                 if (tel.length >= 7 && normalizarTexto(duplicado.telefono) === tel) {
                     inputTel.classList.add('field-duplicate');
                 }
-
                 mostrarAlertaDuplicado(duplicado);
             } else {
                 ocultarAlertaDuplicado();
@@ -898,7 +873,6 @@
 
             btnSubmit.className = "btn btn-update";
             btnSubmit.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Actualizar Persona Existente`;
-
             btnCargar.onclick = () => editarPersona(persona.id);
         }
 
@@ -914,51 +888,60 @@
             }
         }
 
-        function guardarPersona(e) {
+        async function guardarPersona(e) {
             e.preventDefault();
             let id = document.getElementById('personaId').value;
-
             if (!id && idPersonaDuplicadaEncontrada) {
                 id = idPersonaDuplicadaEncontrada;
             }
 
-            const nombre = document.getElementById('nombre').value.trim();
-            const apellidoPaterno = document.getElementById('apellidoPaterno').value.trim();
-            const apellidoMaterno = document.getElementById('apellidoMaterno').value.trim();
-            const direccion = document.getElementById('direccion').value.trim();
-            const telefono = document.getElementById('telefono').value.trim();
-            const seccion = document.getElementById('seccion').value.trim();
-            const localidad = document.getElementById('localidad').value.trim();
+            const payload = {
+                nombre: document.getElementById('nombre').value.trim(),
+                apellidoPaterno: document.getElementById('apellidoPaterno').value.trim(),
+                apellidoMaterno: document.getElementById('apellidoMaterno').value.trim(),
+                direccion: document.getElementById('direccion').value.trim(),
+                telefono: document.getElementById('telefono').value.trim(),
+                seccion: document.getElementById('seccion').value.trim(),
+                localidad: document.getElementById('localidad').value.trim(),
+            };
 
-            let personas = obtenerDatosBase();
+            const url = id ? `/api/usuarios/${id}` : '/api/usuarios';
+            const method = id ? 'PUT' : 'POST';
 
-            if (id) {
-                id = Number(id);
-                personas = personas.map(p => p.id == id ? { id, nombre, apellidoPaterno, apellidoMaterno, direccion, telefono, seccion, localidad, confirmado: true } : p);
-            } else {
-                id = Date.now();
-                personas.push({ id, nombre, apellidoPaterno, apellidoMaterno, direccion, telefono, seccion, localidad, confirmado: true });
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': CSRF_TOKEN,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) throw new Error('Error al guardar');
+
+                seccionActualSeleccionada = payload.seccion;
+                await cargarDatosDesdeServidor();
+                limpiarFormulario();
+
+                Swal.fire({
+                    icon: 'success',
+                    title: id ? '¡Registro Actualizado!' : '¡Registro Guardado en MySQL!',
+                    text: 'La persona se ha guardado y marcado como confirmada.',
+                    confirmButtonColor: '#691c32',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+
+                cambiarPantalla('pantalla-base', document.querySelectorAll('.tab-btn')[0]);
+            } catch (err) {
+                Swal.fire('Error', 'No se pudo guardar el registro en MySQL.', 'error');
             }
-
-            seccionActualSeleccionada = seccion;
-
-            guardarDatosBase(personas);
-            limpiarFormulario();
-
-            Swal.fire({
-                icon: 'success',
-                title: id ? '¡Registro Actualizado!' : '¡Registro Guardado!',
-                text: 'La persona se ha guardado y marcado como confirmada.',
-                confirmButtonColor: '#691c32',
-                timer: 2000,
-                showConfirmButton: false
-            });
-
-            cambiarPantalla('pantalla-base', document.querySelectorAll('.tab-btn')[0]);
         }
 
         function editarPersona(id) {
-            const p = obtenerDatosBase().find(item => item.id == id);
+            const p = baseCache.find(item => item.id == id);
             if (!p) return;
 
             limpiarFormulario();
@@ -973,7 +956,6 @@
             document.getElementById('localidad').value = p.localidad || '';
 
             document.getElementById('tituloFormulario').innerHTML = '<i class="fa-solid fa-user-pen"></i> Editar Registro Existente';
-            
             const btnSubmit = document.getElementById('btnSubmitForm');
             btnSubmit.className = "btn btn-update";
             btnSubmit.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Actualizar Persona`;
@@ -990,26 +972,32 @@
             btnSubmit.className = "btn btn-morena";
             btnSubmit.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Guardar Registro`;
 
-            const inputs = ['nombre', 'apellidoPaterno', 'apellidoMaterno', 'telefono'];
-            inputs.forEach(id => document.getElementById(id).classList.remove('field-duplicate'));
-
+            ['nombre', 'apellidoPaterno', 'apellidoMaterno', 'telefono'].forEach(id => {
+                document.getElementById(id).classList.remove('field-duplicate');
+            });
             ocultarAlertaDuplicado();
         }
 
         function eliminarPersona(id) {
             Swal.fire({
                 title: '¿Eliminar registro?',
-                text: "Esta acción lo eliminará de la base unificada.",
+                text: "Se borrará permanentemente de la base de datos MySQL.",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#691c32',
                 cancelButtonColor: '#6b7280',
                 confirmButtonText: 'Sí, eliminar',
                 cancelButtonText: 'Cancelar'
-            }).then((result) => {
+            }).then(async (result) => {
                 if (result.isConfirmed) {
-                    let personas = obtenerDatosBase().filter(p => p.id != id);
-                    guardarDatosBase(personas);
+                    await fetch(`/api/usuarios/${id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': CSRF_TOKEN,
+                            'Accept': 'application/json'
+                        }
+                    });
+                    await cargarDatosDesdeServidor();
                 }
             });
         }
@@ -1019,88 +1007,58 @@
             if (!file) return;
 
             const reader = new FileReader();
-            reader.onload = function (evt) {
+            reader.onload = async function (evt) {
                 try {
                     const data = new Uint8Array(evt.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
                     const jsonDatos = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
 
                     if (jsonDatos.length === 0) {
-                        Swal.fire('Atención', 'El archivo Excel está vacío o no tiene el formato correcto.', 'warning');
+                        Swal.fire('Atención', 'El archivo Excel está vacío.', 'warning');
                         return;
                     }
 
-                    let baseActual = obtenerDatosBase();
-                    let agregados = 0;
-                    let actualizados = 0;
-
-                    jsonDatos.forEach(row => {
+                    const registros = jsonDatos.map(row => {
                         let normalizedRow = {};
                         Object.keys(row).forEach(key => {
                             let cleanKey = key.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
                             normalizedRow[cleanKey] = row[key];
                         });
 
-                        const nombre = normalizedRow['nombre'] || normalizedRow['nombres'] || normalizedRow['nombre(s)'] || '';
-                        const apPat = normalizedRow['apellido paterno'] || normalizedRow['paterno'] || normalizedRow['apellidopaterno'] || '';
-                        const apMat = normalizedRow['apellido materno'] || normalizedRow['materno'] || normalizedRow['apellidomaterno'] || '';
-                        const dir = normalizedRow['direccion'] || normalizedRow['domicilio'] || normalizedRow['calle'] || '';
-                        const tel = String(normalizedRow['telefono'] || normalizedRow['celular'] || normalizedRow['tel'] || '').trim();
-                        const sec = String(normalizedRow['seccion'] || normalizedRow['sec'] || '').trim();
-                        const loc = normalizedRow['localidad'] || normalizedRow['municipio'] || '';
-
-                        const nombreCompletoNorm = normalizarTexto(`${nombre} ${apPat} ${apMat}`);
-
-                        if (!nombreCompletoNorm && !tel) return;
-
-                        const indexExistente = baseActual.findIndex(p => {
-                            const nombreExistente = normalizarTexto(getNombreCompleto(p));
-                            const telExistente = normalizarTexto(p.telefono);
-
-                            const coincideNombre = nombreCompletoNorm !== "" && nombreExistente === nombreCompletoNorm;
-                            const coincideTel = tel !== "" && telExistente !== "" && telExistente === tel;
-
-                            return coincideNombre || coincideTel;
-                        });
-
-                        if (indexExistente !== -1) {
-                            baseActual[indexExistente] = {
-                                ...baseActual[indexExistente],
-                                direccion: dir || baseActual[indexExistente].direccion,
-                                telefono: tel || baseActual[indexExistente].telefono,
-                                seccion: sec || baseActual[indexExistente].seccion,
-                                localidad: loc || baseActual[indexExistente].localidad,
-                                confirmado: true
-                            };
-                            actualizados++;
-                        } else {
-                            const nuevoId = Date.now() + Math.floor(Math.random() * 10000);
-                            baseActual.push({
-                                id: nuevoId,
-                                nombre: String(nombre).trim(),
-                                apellidoPaterno: String(apPat).trim(),
-                                apellidoMaterno: String(apMat).trim(),
-                                direccion: String(dir).trim(),
-                                telefono: tel,
-                                seccion: sec,
-                                localidad: String(loc).trim(),
-                                confirmado: true
-                            });
-                            agregados++;
-                        }
+                        return {
+                            nombre: normalizedRow['nombre'] || normalizedRow['nombres'] || normalizedRow['nombre(s)'] || '',
+                            apellidoPaterno: normalizedRow['apellido paterno'] || normalizedRow['paterno'] || normalizedRow['apellidopaterno'] || '',
+                            apellidoMaterno: normalizedRow['apellido materno'] || normalizedRow['materno'] || normalizedRow['apellidomaterno'] || '',
+                            direccion: normalizedRow['direccion'] || normalizedRow['domicilio'] || normalizedRow['calle'] || '',
+                            telefono: String(normalizedRow['telefono'] || normalizedRow['celular'] || normalizedRow['tel'] || '').trim(),
+                            seccion: String(normalizedRow['seccion'] || normalizedRow['sec'] || '').trim(),
+                            localidad: normalizedRow['localidad'] || normalizedRow['municipio'] || '',
+                            confirmado: true
+                        };
                     });
 
-                    guardarDatosBase(baseActual);
+                    const res = await fetch('/api/usuarios/importar', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': CSRF_TOKEN,
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({ registros, reemplazar: false })
+                    });
+
+                    if (!res.ok) throw new Error('Error HTTP ' + res.status);
+                    const result = await res.json();
+                    await cargarDatosDesdeServidor();
                     document.getElementById('inputSubirExcel').value = '';
 
                     Swal.fire({
                         icon: 'success',
-                        title: 'Importación Exitosa',
+                        title: 'Importación a MySQL Exitosa',
                         html: `
-                            <p style="margin-bottom: 8px;"><b style="color: #16a34a;">Nuevos registros cargados:</b> ${agregados}</p>
-                            <p><b style="color: #d97706;">Registros enlazados y actualizados:</b> ${actualizados}</p>
+                            <p style="margin-bottom: 8px;"><b style="color: #16a34a;">Nuevos registros cargados:</b> ${result.agregados}</p>
+                            <p><b style="color: #d97706;">Registros actualizados:</b> ${result.actualizados}</p>
                         `,
                         confirmButtonColor: '#691c32'
                     });
@@ -1109,12 +1067,82 @@
                     Swal.fire('Error', 'Hubo un problema al procesar el archivo Excel.', 'error');
                 }
             };
-
             reader.readAsArrayBuffer(file);
         }
 
+        function descargarRespaldoJSON() {
+            const fecha = new Date().toISOString().slice(0, 10);
+            const blob = new Blob([JSON.stringify(baseCache, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Respaldo_RETlanalapa_${fecha}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function restaurarRespaldoJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const datosImportados = JSON.parse(evt.target.result);
+                    if (!Array.isArray(datosImportados)) throw new Error('Formato inválido');
+
+                    Swal.fire({
+                        title: '¿Cargar respaldo a MySQL?',
+                        text: `Se subirán ${datosImportados.length} registros a la base de datos.`,
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#691c32',
+                        cancelButtonColor: '#6b7280',
+                        confirmButtonText: 'Sí, cargar en MySQL',
+                        cancelButtonText: 'Cancelar'
+                    }).then(async (result) => {
+                        if (result.isConfirmed) {
+                            const res = await fetch('/api/usuarios/importar', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': CSRF_TOKEN,
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify({ registros: datosImportados, reemplazar: true })
+                            });
+
+                            if (!res.ok) {
+                                const errText = await res.text();
+                                console.error('Error servidor:', errText);
+                                Swal.fire('Error en servidor', 'Revisa la consola (F12) para ver el detalle.', 'error');
+                                return;
+                            }
+
+                            await cargarDatosDesdeServidor();
+
+                            Swal.fire({
+                                icon: 'success',
+                                title: '¡Datos Guardados en MySQL!',
+                                text: `Se cargaron ${datosImportados.length} registros correctamente.`,
+                                confirmButtonColor: '#691c32',
+                                timer: 2000,
+                                showConfirmButton: false
+                            });
+                        }
+                        document.getElementById('inputRestaurarJSON').value = '';
+                    });
+                } catch (err) {
+                    Swal.fire('Error', 'El archivo seleccionado no es un respaldo válido.', 'error');
+                    document.getElementById('inputRestaurarJSON').value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
         function exportarExcel() {
-            const personas = obtenerDatosBase().map(p => ({
+            const personas = baseCache.map(p => ({
                 "Nombre": p.nombre || "",
                 "Apellido Paterno": p.apellidoPaterno || "",
                 "Apellido Materno": p.apellidoMaterno || "",
@@ -1135,33 +1163,26 @@
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('landscape');
 
-            const personas = obtenerDatosBase();
-
             doc.setFontSize(16);
             doc.setTextColor(105, 28, 50);
             doc.text("RETlanalapaConToDO - Reporte de Base Unificada", 14, 18);
 
             doc.setFontSize(10);
             doc.setTextColor(100);
-            doc.text(`Total de registros: ${personas.length}`, 14, 25);
+            doc.text(`Total de registros: ${baseCache.length}`, 14, 25);
 
             const tableColumn = ["#", "Nombre", "Ap. Paterno", "Ap. Materno", "Dirección", "Teléfono", "Sección", "Localidad", "Estado"];
-            const tableRows = [];
-
-            personas.forEach((p, index) => {
-                const rowData = [
-                    index + 1,
-                    p.nombre || '-',
-                    p.apellidoPaterno || '-',
-                    p.apellidoMaterno || '-',
-                    p.direccion || '-',
-                    p.telefono || '-',
-                    p.seccion ? `Sec. ${p.seccion}` : 'Sin Sección',
-                    p.localidad || '-',
-                    p.confirmado ? 'Confirmado' : 'Pendiente'
-                ];
-                tableRows.push(rowData);
-            });
+            const tableRows = baseCache.map((p, index) => [
+                index + 1,
+                p.nombre || '-',
+                p.apellidoPaterno || '-',
+                p.apellidoMaterno || '-',
+                p.direccion || '-',
+                p.telefono || '-',
+                p.seccion ? `Sec. ${p.seccion}` : 'Sin Sección',
+                p.localidad || '-',
+                p.confirmado ? 'Confirmado' : 'Pendiente'
+            ]);
 
             doc.autoTable({
                 head: [tableColumn],
@@ -1176,8 +1197,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            renderizarBase();
-            renderizarSecciones();
+            cargarDatosDesdeServidor();
         });
     </script>
 </body>
