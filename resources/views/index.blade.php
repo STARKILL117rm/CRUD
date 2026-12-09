@@ -587,18 +587,6 @@
                     </button>
                 </nav>
 
-                @auth
-                <div class="user-pill" title="{{ Auth::user()->email }}">
-                    <img src="{{ Auth::user()->avatar ?: 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name) . '&background=691c32&color=fff' }}" alt="Avatar" class="user-avatar">
-                    <span class="user-name">{{ Auth::user()->name }}</span>
-                    <form action="{{ route('logout') }}" method="POST" style="display: inline;">
-                        @csrf
-                        <button type="submit" class="btn-logout" title="Cerrar sesión">
-                            <i class="fa-solid fa-right-from-bracket"></i>
-                        </button>
-                    </form>
-                </div>
-                @endauth
 
                 <button type="button" id="btnThemeToggle" class="btn-theme-toggle" onclick="alternarTemaAnimado(event)" title="Cambiar a modo oscuro">
                     <i class="fa-solid fa-moon" id="iconThemeToggle"></i>
