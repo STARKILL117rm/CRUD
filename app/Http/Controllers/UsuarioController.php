@@ -14,66 +14,69 @@ class UsuarioController extends Controller
 
     public function index()
     {
-        $usuarios = Usuario::orderBy('id', 'asc')->get()->map(function ($u) {
-            return [
-                'id' => $u->id,
-                'nombre' => $u->nombre,
-                'apellidoPaterno' => $u->apellido_paterno,
-                'apellidoMaterno' => $u->apellido_materno,
-                'direccion' => $u->direccion,
-                'telefono' => $u->telefono,
-                'seccion' => $u->seccion,
-                'localidad' => $u->localidad,
-                'confirmado' => (bool) $u->confirmado,
-            ];
-        });
-
-        return response()->json($usuarios);
+        return response()->json(
+            Usuario::orderBy('id', 'asc')->get()
+        );
     }
 
     public function store(Request $request)
     {
-        $usuario = Usuario::create([
-            'nombre' => trim($request->nombre ?? ''),
-            'apellido_paterno' => trim($request->apellidoPaterno ?? ''),
-            'apellido_materno' => trim($request->apellidoMaterno ?? ''),
-            'direccion' => trim($request->direccion ?? ''),
-            'telefono' => trim((string) ($request->telefono ?? '')),
-            'seccion' => trim((string) ($request->seccion ?? '')),
-            'localidad' => trim($request->localidad ?? ''),
-            'confirmado' => true,
+        $validated = $request->validate([
+            'nombre' => ['required', 'string', 'max:255'],
+            'apellidoPaterno' => ['required', 'string', 'max:255'],
+            'apellidoMaterno' => ['nullable', 'string', 'max:255'],
+            'telefono' => ['nullable', 'string', 'max:20'],
+            'seccion' => ['required', 'string', 'max:50'],
+            'localidad' => ['required', 'string', 'max:255'],
+            'direccion' => ['nullable', 'string', 'max:255'],
+            'confirmado' => ['nullable', 'boolean'],
         ]);
 
-        return response()->json(['success' => true, 'id' => $usuario->id]);
+        $validated['apellidoMaterno'] = $validated['apellidoMaterno'] ?? '';
+        $validated['direccion'] = $validated['direccion'] ?? '';
+        $validated['telefono'] = preg_replace('/\D+/', '', (string) ($validated['telefono'] ?? ''));
+        $validated['confirmado'] = $request->boolean('confirmado');
+
+        if (! $request->boolean('forzar_duplicado')) {
+            $duplicado = $this->buscarDuplicado($validated);
+
+            if ($duplicado) {
+                return response()->json([
+                    'duplicado' => true,
+                    'message' => "Ya existe un registro similar: {$duplicado->nombre} {$duplicado->apellidoPaterno} (Sección {$duplicado->seccion}, Tel: {$duplicado->telefono}).",
+                    'registro' => $duplicado,
+                ], 409);
+            }
+        }
+
+        $usuario = Usuario::create($validated);
+
+        return response()->json($usuario, 201);
     }
 
     public function update(Request $request, $id)
     {
         $usuario = Usuario::findOrFail($id);
-        $usuario->update([
-            'nombre' => trim($request->nombre ?? ''),
-            'apellido_paterno' => trim($request->apellidoPaterno ?? ''),
-            'apellido_materno' => trim($request->apellidoMaterno ?? ''),
-            'direccion' => trim($request->direccion ?? ''),
-            'telefono' => trim((string) ($request->telefono ?? '')),
-            'seccion' => trim((string) ($request->seccion ?? '')),
-            'localidad' => trim($request->localidad ?? ''),
-            'confirmado' => true,
+
+        $validated = $request->validate([
+            'nombre' => ['required', 'string', 'max:255'],
+            'apellidoPaterno' => ['required', 'string', 'max:255'],
+            'apellidoMaterno' => ['nullable', 'string', 'max:255'],
+            'telefono' => ['nullable', 'string', 'max:20'],
+            'seccion' => ['required', 'string', 'max:50'],
+            'localidad' => ['required', 'string', 'max:255'],
+            'direccion' => ['nullable', 'string', 'max:255'],
+            'confirmado' => ['nullable', 'boolean'],
         ]);
 
-        return response()->json(['success' => true]);
-    }
+        $validated['apellidoMaterno'] = $validated['apellidoMaterno'] ?? '';
+        $validated['direccion'] = $validated['direccion'] ?? '';
+        $validated['telefono'] = preg_replace('/\D+/', '', (string) ($validated['telefono'] ?? ''));
+        $validated['confirmado'] = $request->boolean('confirmado');
 
-    public function toggleConfirmado($id)
-    {
-        $usuario = Usuario::findOrFail($id);
-        $usuario->confirmado = !$usuario->confirmado;
-        $usuario->save();
+        $usuario->update($validated);
 
-        return response()->json([
-            'success' => true,
-            'confirmado' => (bool) $usuario->confirmado,
-        ]);
+        return response()->json($usuario);
     }
 
     public function destroy($id)
@@ -81,75 +84,112 @@ class UsuarioController extends Controller
         $usuario = Usuario::findOrFail($id);
         $usuario->delete();
 
-        return response()->json(['success' => true]);
+        return response()->json(['ok' => true]);
+    }
+
+    public function toggleConfirmado(Usuario $usuario)
+    {
+        $usuario->confirmado = ! (bool) $usuario->confirmado;
+        $usuario->save();
+
+        return response()->json([
+            'ok' => true,
+            'id' => $usuario->id,
+            'confirmado' => (bool) $usuario->confirmado,
+        ]);
     }
 
     public function importar(Request $request)
     {
-        $registros = $request->input('registros', []);
-        $reemplazar = $request->boolean('reemplazar', false);
+        $filas = $request->input('registros', []);
 
-        if ($reemplazar) {
-            Usuario::query()->delete();
+        if (! is_array($filas) || count($filas) === 0) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'El archivo no contiene filas válidas para importar.',
+            ], 422);
         }
 
-        $agregados = 0;
-        $actualizados = 0;
+        $insertados = 0;
+        $duplicados = 0;
+        $omitidos = 0;
 
-        foreach ($registros as $item) {
-            $nombre = trim($item['nombre'] ?? '');
-            $apPat = trim($item['apellidoPaterno'] ?? $item['apellido_paterno'] ?? '');
-            $apMat = trim($item['apellidoMaterno'] ?? $item['apellido_materno'] ?? '');
-            $tel = trim((string) ($item['telefono'] ?? ''));
-
-            if ($nombre === '' && $tel === '') {
+        foreach ($filas as $fila) {
+            if (! is_array($fila)) {
+                $omitidos++;
                 continue;
             }
 
-            $existente = null;
-            if (!$reemplazar) {
-                $existente = Usuario::where(function ($q) use ($nombre, $apPat, $apMat, $tel) {
-                    if ($nombre !== '' && $apPat !== '') {
-                        $q->where('nombre', $nombre)
-                          ->where('apellido_paterno', $apPat)
-                          ->where('apellido_materno', $apMat);
-                    }
-                    if ($tel !== '') {
-                        $q->orWhere('telefono', $tel);
-                    }
-                })->first();
+            $nombre = mb_strtoupper(trim((string) ($fila['nombre'] ?? '')));
+            $paterno = mb_strtoupper(trim((string) ($fila['apellidoPaterno'] ?? '')));
+            $materno = mb_strtoupper(trim((string) ($fila['apellidoMaterno'] ?? '')));
+            $seccion = trim((string) ($fila['seccion'] ?? ''));
+            $localidad = trim((string) ($fila['localidad'] ?? '')) ?: 'Tlanalapa';
+            $direccion = trim((string) ($fila['direccion'] ?? ''));
+            $telefono = preg_replace('/\D+/', '', (string) ($fila['telefono'] ?? ''));
+            $confirmado = filter_var($fila['confirmado'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+            if ($nombre === '' || $paterno === '' || $seccion === '') {
+                $omitidos++;
+                continue;
             }
 
-            $confirmado = isset($item['confirmado']) ? (bool) $item['confirmado'] : true;
+            $datos = [
+                'nombre' => $nombre,
+                'apellidoPaterno' => $paterno,
+                'apellidoMaterno' => $materno,
+                'telefono' => $telefono,
+                'seccion' => $seccion,
+                'localidad' => $localidad,
+                'direccion' => $direccion,
+                'confirmado' => $confirmado,
+            ];
 
-            if ($existente) {
-                $existente->update([
-                    'direccion' => trim($item['direccion'] ?? '') ?: $existente->direccion,
-                    'telefono' => $tel ?: $existente->telefono,
-                    'seccion' => trim((string) ($item['seccion'] ?? '')) ?: $existente->seccion,
-                    'localidad' => trim($item['localidad'] ?? '') ?: $existente->localidad,
-                    'confirmado' => $confirmado,
-                ]);
-                $actualizados++;
-            } else {
-                Usuario::create([
-                    'nombre' => $nombre,
-                    'apellido_paterno' => $apPat,
-                    'apellido_materno' => $apMat,
-                    'direccion' => trim($item['direccion'] ?? ''),
-                    'telefono' => $tel,
-                    'seccion' => trim((string) ($item['seccion'] ?? '')),
-                    'localidad' => trim($item['localidad'] ?? ''),
-                    'confirmado' => $confirmado,
-                ]);
-                $agregados++;
+            if ($this->buscarDuplicado($datos)) {
+                $duplicados++;
+                continue;
             }
+
+            Usuario::create($datos);
+            $insertados++;
         }
 
         return response()->json([
-            'success' => true,
-            'agregados' => $agregados,
-            'actualizados' => $actualizados,
+            'ok' => true,
+            'insertados' => $insertados,
+            'duplicados' => $duplicados,
+            'omitidos' => $omitidos,
         ]);
+    }
+
+    private function buscarDuplicado(array $datos, ?int $ignorarId = null): ?Usuario
+    {
+        $nombreCompleto = mb_strtolower(trim(preg_replace('/\s+/', ' ', implode(' ', [
+            $datos['nombre'] ?? '',
+            $datos['apellidoPaterno'] ?? '',
+            $datos['apellidoMaterno'] ?? '',
+        ]))));
+
+        $telefono = preg_replace('/\D+/', '', (string) ($datos['telefono'] ?? ''));
+
+        if ($nombreCompleto === '' && $telefono === '') {
+            return null;
+        }
+
+        return Usuario::query()
+            ->when($ignorarId, fn ($q) => $q->where('id', '!=', $ignorarId))
+            ->where(function ($query) use ($nombreCompleto, $telefono) {
+                if ($nombreCompleto !== '') {
+                    $query->whereRaw(
+                        "LOWER(TRIM(REPLACE(CONCAT_WS(' ', COALESCE(nombre, ''), COALESCE(apellidoPaterno, ''), COALESCE(apellidoMaterno, '')), '  ', ' '))) = ?",
+                        [$nombreCompleto]
+                    );
+                }
+
+                if ($telefono !== '') {
+                    $query->orWhereRaw("REGEXP_REPLACE(COALESCE(telefono, ''), '[^0-9]', '') = ?", [$telefono]);
+                }
+            })
+            ->first();
     }
 }
